@@ -45,6 +45,8 @@ book:
         - chapters/sqlalchemy/engine.qmd
         - chapters/sqlalchemy/sessions.qmd
         - chapters/sqlalchemy/orm.qmd
+        - chapters/sqlalchemy/relationships.qmd
+        - chapters/sqlalchemy/select.qmd
 
 format:
   html:

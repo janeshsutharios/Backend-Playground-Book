@@ -1,0 +1,70 @@
+# How does Pizza get its restaurant ID?
+
+Pizza House has two menu items. Can you save all three rows with one `db.add()`?
+
+Run this standalone exercise in `pizza_lab.py`. It uses a temporary SQLite database in memory, so every run starts fresh. The same ORM relationships work with PostgreSQL.
+
+```python
+from sqlalchemy import ForeignKey, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Restaurant(Base):
+    __tablename__ = "restaurants"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    menu_items: Mapped[list["MenuItem"]] = relationship(
+        back_populates="restaurant"
+    )
+
+
+class MenuItem(Base):
+    __tablename__ = "menu_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    restaurant_id: Mapped[int] = mapped_column(ForeignKey("restaurants.id"))
+    restaurant: Mapped[Restaurant] = relationship(back_populates="menu_items")
+
+
+engine = create_engine("sqlite://")
+Base.metadata.create_all(engine)
+
+with Session(engine) as db:
+    shop = Restaurant(name="Pizza House")
+    pizza = MenuItem(name="Pizza")
+    shop.menu_items.append(pizza)
+    shop.menu_items.append(MenuItem(name="Garlic Bread"))
+
+    print(pizza.restaurant.name)  # Pizza House
+    print(pizza in db)            # False
+    db.add(shop)
+    print(pizza in db)            # True
+    db.flush()
+    print(shop.id, pizza.restaurant_id)  # 1 1
+    db.commit()
+```
+
+Run `uv run --with sqlalchemy python pizza_lab.py`.
+
+## What happens at each line?
+
+| Line | Effect |
+|---|---|
+| `ForeignKey("restaurants.id")` | Declares which database key the menu item references. |
+| `shop.menu_items.append(pizza)` | The paired relationships use `back_populates` to set `pizza.restaurant` immediately. |
+| `db.add(shop)` | The default `save-update` cascade brings both menu items into the session. |
+| `db.flush()` | SQLAlchemy inserts Pizza House first and uses its generated ID for both menu items. |
+
+**One to many** means `shop.menu_items` is a list. In the other direction, **many to one** means `pizza.restaurant` is one object.
+
+::: {.callout-tip collapse="true"}
+## What if you remove the explicit flush?
+
+Commit automatically flushes pending changes. With this new restaurant, the IDs will still be `None` at the print statement before commit.
+:::

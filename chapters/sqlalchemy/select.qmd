@@ -1,0 +1,57 @@
+# How do I fetch a restaurant’s menu?
+
+Which line actually sends a query to the database? Append this example to [the Pizza House exercise](relationships.qmd) and run the complete file again. The new session reads the rows saved by the first session.
+
+```python
+from sqlalchemy import select
+
+with Session(engine) as db:
+    stmt = select(Restaurant)
+    restaurants = db.scalars(stmt).all()
+
+    for restaurant in restaurants:
+        print(restaurant.name)
+        for item in sorted(restaurant.menu_items, key=lambda row: row.name):
+            print("  ", item.name)
+```
+
+```text
+Pizza House
+   Garlic Bread
+   Pizza
+```
+
+**Build → execute → collect.** `select(Restaurant)` builds a statement. `db.scalars(stmt)` executes it and gives you restaurant objects. `.all()` collects the results. Accessing `restaurant.menu_items` can issue a second query to load the menu.
+
+## What if you expect one result?
+
+```python
+with Session(engine) as db:
+    stmt = select(Restaurant).where(Restaurant.name == "Pizza House")
+    shop = db.scalars(stmt).one_or_none()
+    if shop is not None:
+        print(shop.name)
+
+    pizza = db.get(MenuItem, 1)
+    if pizza is not None:
+        print(pizza.restaurant.name)
+```
+
+| Method | No matches | Multiple matches |
+|---|---|---|
+| `.all()` | Empty list | All matches |
+| `.first()` | `None` | First result |
+| `.one()` | Raises an error | Raises an error |
+| `.one_or_none()` | `None` | Raises an error |
+
+Use `db.get(Model, primary_key)` when you already know the ID.
+
+::: {.callout-tip collapse="true"}
+## Two restaurants share the name Pizza House. What happens?
+
+`.one_or_none()` raises `MultipleResultsFound`. Use `.all()` to show every matching restaurant or look up a specific ID.
+:::
+
+## Next practice
+
+Filter Pizza House’s menu with `where()`, sort by name with `order_by()`, then use `limit()` and `offset()` to show one item per page. Predict which item appears first.
