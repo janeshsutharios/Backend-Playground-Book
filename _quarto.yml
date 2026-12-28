@@ -50,10 +50,14 @@ book:
 
 format:
   html:
-    theme: cosmo
+    theme:
+      light: cosmo
+      dark: darkly
+    respect-user-color-scheme: true
     css: styles.css
     code-copy: true
     code-overflow: wrap
     toc: true
   epub:
     toc: true
+
