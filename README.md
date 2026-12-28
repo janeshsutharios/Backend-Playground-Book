@@ -6,10 +6,7 @@ Short lessons in FastAPI, PostgreSQL and SQLAlchemy using JFoodGo, a food delive
 
 ## Add a chapter
 
-This public edition mirrors the author's source. Send feedback through [issues](https://github.com/janeshsutharios/Backend-Playground-Book/issues).
-
-1. In the source book, create a file such as `chapters/sqlalchemy/relationships.qmd`. Start with a JFoodGo question, show runnable code, explain the line that matters and close with a practice question.
-2. Register the relative path in `_quarto.yml`. Link to other lessons using relative paths from the chapter.
-3. Run `quarto preview` from the book directory. Run `quarto render` for the full website and EPUB.
-
-The public main branch triggers the Publish book workflow. Keep private material and credentials outside the published source.
+1. Edit a lesson here in [chapters](chapters/) or create a file such as `chapters/sqlalchemy/relationships.qmd`. Start with a JFoodGo question, show runnable code, explain the line that matters and close with a practice question.
+2. For a new chapter, add its relative path to [the table of contents](_quarto.yml). Link to other lessons using relative paths from the chapter.
+3. Optionally run `quarto preview` from the repository root to check your changes locally.
+4. Push or merge to `main`. [Publish book](https://github.com/janeshsutharios/Backend-Playground-Book/actions/workflows/pages.yml) automatically rebuilds the website and EPUB and deploys them to GitHub Pages.
