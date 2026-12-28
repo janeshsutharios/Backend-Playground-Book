@@ -1,3 +1,7 @@
+---
+aliases: ["/locks.html"]
+---
+
 # Locks and deadlocks
 
 One pizza remains. Open two psql sessions against the same disposable practice database. Run this setup once in A. A regular table makes the exercise visible in both sessions.

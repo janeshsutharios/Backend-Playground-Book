@@ -1,3 +1,7 @@
+---
+aliases: ["/windows.html"]
+---
+
 # Window functions
 
 A leaderboard needs each row plus its position. Try two equal scores.

@@ -1,3 +1,7 @@
+---
+aliases: ["/uploads.html"]
+---
+
 # File uploads
 
 A restaurant uploads a logo. In Postman select **Body → form-data**, add a File field named `file`, then select a PNG or JPEG.

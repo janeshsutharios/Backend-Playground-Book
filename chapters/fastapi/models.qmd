@@ -1,3 +1,7 @@
+---
+aliases: ["/models.html"]
+---
+
 # Pydantic models
 
 A customer orders two pizzas. The app sends the quantity as `"2"`. What reaches Python?

@@ -1,3 +1,7 @@
+---
+aliases: ["/indexes.html"]
+---
+
 # B-tree, composite and partial indexes
 
 Customers open a restaurant and ask for available dishes under ₹200. What should PostgreSQL be able to look up?

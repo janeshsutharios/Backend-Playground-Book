@@ -1,6 +1,10 @@
+---
+aliases: ["/transactions.html"]
+---
+
 # BEGIN, COMMIT and ROLLBACK
 
-Try a checkout rehearsal in the [SQL lab](lab.qmd). Watch the last pizza disappear and come back.
+Try a checkout rehearsal in the [SQL lab](../postgresql/lab.qmd). Watch the last pizza disappear and come back.
 
 ```sql
 BEGIN;

@@ -1,3 +1,7 @@
+---
+aliases: ["/constraints.html"]
+---
+
 # Keys, constraints and deletion
 
 What should happen to the receipt when someone deletes a dish? Use these illustrative constraints in a fresh lab after [loading the tables](lab.qmd).

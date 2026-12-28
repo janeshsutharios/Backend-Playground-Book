@@ -1,3 +1,7 @@
+---
+aliases: ["/validators.html"]
+---
+
 # Nested orders and custom validators
 
 A bulk order needs five portions in total. Two pizzas and three burgers qualify. Build on [OrderItem](models.qmd).

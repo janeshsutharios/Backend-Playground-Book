@@ -1,3 +1,7 @@
+---
+aliases: ["/optimistic.html"]
+---
+
 # Optimistic vs pessimistic checkout
 
 Repeat the [pizza exercise](locks.qmd) with a version counter. Reset the practice row once before either customer reads.

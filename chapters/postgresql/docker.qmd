@@ -1,3 +1,7 @@
+---
+aliases: ["/docker.html"]
+---
+
 # PostgreSQL and Redis in Docker
 
 The menu needs durable storage. A frequently read menu can also have a fast cached copy. Start PostgreSQL and Redis with this local `docker-compose.yml`.

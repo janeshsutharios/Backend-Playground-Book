@@ -1,3 +1,7 @@
+---
+aliases: ["/design.html"]
+---
+
 # One order, eight tables
 
 Janesh buys two pizzas and a garlic bread. Which facts belong together?

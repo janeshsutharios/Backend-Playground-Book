@@ -1,3 +1,7 @@
+---
+aliases: ["/lab.html"]
+---
+
 # A reusable SQL lab
 
 Paste this once into a fresh psql session in a practice database. These temporary tables disappear when you disconnect. Use the same session for the following SQL chapters.

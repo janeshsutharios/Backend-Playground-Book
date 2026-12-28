@@ -1,3 +1,7 @@
+---
+aliases: ["/joins.html"]
+---
+
 # Four joins, one menu
 
 Which restaurants have reviews? First decide who gets to stay when the other side has no match.

@@ -7,45 +7,44 @@ book:
   author: "Janesh Suthar"
   site-url: https://janeshsutharios.github.io/Backend-Playground-Book/
   repo-url: https://github.com/janeshsutharios/Backend-Playground-Book
-  repo-actions: [edit]
   downloads: [epub]
   search: true
   chapters:
     - index.qmd
     - part: "FastAPI · From request to response"
       chapters:
-        - models.qmd
-        - validators.qmd
-        - api.qmd
-        - middleware.qmd
-        - errors.qmd
-        - uploads.qmd
+        - chapters/fastapi/models.qmd
+        - chapters/fastapi/validators.qmd
+        - chapters/fastapi/api.qmd
+        - chapters/fastapi/middleware.qmd
+        - chapters/fastapi/errors.qmd
+        - chapters/fastapi/uploads.qmd
     - part: "PostgreSQL · From tables to answers"
       chapters:
-        - docker.qmd
-        - lab.qmd
-        - design.qmd
-        - normalization.qmd
-        - constraints.qmd
-        - joins.qmd
-        - groups.qmd
-        - cte.qmd
-        - windows.qmd
+        - chapters/postgresql/docker.qmd
+        - chapters/postgresql/lab.qmd
+        - chapters/postgresql/design.qmd
+        - chapters/postgresql/normalization.qmd
+        - chapters/postgresql/constraints.qmd
+        - chapters/postgresql/joins.qmd
+        - chapters/postgresql/groups.qmd
+        - chapters/postgresql/cte.qmd
+        - chapters/postgresql/windows.qmd
     - part: "PostgreSQL · Checkout and performance"
       chapters:
-        - transactions.qmd
-        - isolation.qmd
-        - indexes.qmd
-        - plans.qmd
-        - jsonb.qmd
-        - search.qmd
-        - locks.qmd
-        - optimistic.qmd
+        - chapters/advanced-sql/transactions.qmd
+        - chapters/advanced-sql/isolation.qmd
+        - chapters/advanced-sql/indexes.qmd
+        - chapters/advanced-sql/plans.qmd
+        - chapters/advanced-sql/jsonb.qmd
+        - chapters/advanced-sql/search.qmd
+        - chapters/advanced-sql/locks.qmd
+        - chapters/advanced-sql/optimistic.qmd
     - part: "SQLAlchemy · Python meets PostgreSQL"
       chapters:
-        - engine.qmd
-        - sessions.qmd
-        - orm.qmd
+        - chapters/sqlalchemy/engine.qmd
+        - chapters/sqlalchemy/sessions.qmd
+        - chapters/sqlalchemy/orm.qmd
 
 format:
   html:

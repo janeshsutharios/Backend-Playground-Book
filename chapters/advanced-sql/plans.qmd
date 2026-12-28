@@ -1,3 +1,7 @@
+---
+aliases: ["/plans.html"]
+---
+
 # Read a query plan
 
 A three-row table fits on a tiny number of pages. Give the planner a larger temporary dataset so it has a meaningful choice.

@@ -1,3 +1,7 @@
+---
+aliases: ["/normalization.html"]
+---
+
 # Normalization and snapshots
 
 If Janesh changes his phone number, how many rows should you edit? Ideally one user row.

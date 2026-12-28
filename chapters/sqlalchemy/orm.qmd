@@ -1,3 +1,7 @@
+---
+aliases: ["/orm.html"]
+---
+
 # Mapped and mapped_column
 
 How does a Python attribute become a database column? Start with a small restaurant model in `models.py`.

@@ -1,3 +1,7 @@
+---
+aliases: ["/jsonb.html"]
+---
+
 # JSONB and delivery addresses
 
 A customer moves to Surat. Yesterday's receipt still needs the Ahmedabad delivery address.

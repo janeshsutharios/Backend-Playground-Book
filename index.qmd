@@ -8,18 +8,18 @@ The answer depends on what happens between a phone sending an order and PostgreS
 
 | If you want to know… | Open |
 |---|---|
-| Why did FastAPI return 422? | [Nested validation](validators.qmd) |
-| Which request was slow? | [Middleware and Postman](middleware.qmd) |
-| How can I practice SQL safely? | [The temporary SQL lab](lab.qmd) |
-| Why did a restaurant disappear from my results? | [Joins](joins.qmd) |
-| How can two customers compete for one pizza? | [Two-session locking exercise](locks.qmd) |
-| Why did my new object get an ID before commit? | [Session lifecycle](sessions.qmd) |
+| Why did FastAPI return 422? | [Nested validation](chapters/fastapi/validators.qmd) |
+| Which request was slow? | [Middleware and Postman](chapters/fastapi/middleware.qmd) |
+| How can I practice SQL safely? | [The temporary SQL lab](chapters/postgresql/lab.qmd) |
+| Why did a restaurant disappear from my results? | [Joins](chapters/postgresql/joins.qmd) |
+| How can two customers compete for one pizza? | [Two-session locking exercise](chapters/advanced-sql/locks.qmd) |
+| Why did my new object get an ID before commit? | [Session lifecycle](chapters/sqlalchemy/sessions.qmd) |
 
 ## How to use the book
 
 Read one chapter. Predict the output. Run the example and open the question at the bottom to check your understanding.
 
-For the API walkthrough, start with [Pydantic models](models.qmd) and append each Python example to the same file through file uploads. For SQL, start with [Docker](docker.qmd) and keep the same psql session open. Prices are stored in integer paise, so 29,900 means ₹299.
+For the API walkthrough, start with [Pydantic models](chapters/fastapi/models.qmd) and append each Python example to the same file through file uploads. For SQL, start with [Docker](chapters/postgresql/docker.qmd) and keep the same psql session open. Prices are stored in integer paise, so 29,900 means ₹299.
 
 ## Reference shelf
 

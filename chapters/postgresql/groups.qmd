@@ -1,3 +1,7 @@
+---
+aliases: ["/groups.html"]
+---
+
 # GROUP BY and HAVING
 
 Show open restaurants with at least two reviews and an average rating of four or more.

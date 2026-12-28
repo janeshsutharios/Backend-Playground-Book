@@ -1,3 +1,7 @@
+---
+aliases: ["/isolation.html"]
+---
+
 # What can another transaction see?
 
 You read 10 pizzas. Another customer buys two and commits. You run the same SELECT again within your transaction.

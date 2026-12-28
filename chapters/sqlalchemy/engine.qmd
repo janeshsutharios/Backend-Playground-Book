@@ -1,3 +1,7 @@
+---
+aliases: ["/engine.html"]
+---
+
 # Engines and connection pools
 
 Ten customers arrive together. How many PostgreSQL connections can this application process borrow? Install `uv add sqlalchemy 'psycopg[binary]'` and save the example as `db.py`.
@@ -20,7 +24,7 @@ if __name__ == "__main__":
         print(connection.scalar(text("SELECT 1")))
 ```
 
-Run `uv run python db.py` using the password from the [Docker lab](docker.qmd). Expect 1. Importing the module builds the engine. The main guard runs the connection check only when invoked as a script.
+Run `uv run python db.py` using the password from the [Docker lab](../postgresql/docker.qmd). Expect 1. Importing the module builds the engine. The main guard runs the connection check only when invoked as a script.
 
 | Setting | Meaning |
 |---|---|

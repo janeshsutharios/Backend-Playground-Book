@@ -1,3 +1,7 @@
+---
+aliases: ["/sessions.html"]
+---
+
 # Sessions, flush and commit
 
 An engine serves the process. A session tracks one unit of work. Add this dependency alongside your engine.

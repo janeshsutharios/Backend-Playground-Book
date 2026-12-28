@@ -1,3 +1,7 @@
+---
+aliases: ["/errors.html"]
+---
+
 # One place for API errors
 
 A restaurant can exist with an empty menu. A missing restaurant means something different. Give clients a clear way to distinguish them.

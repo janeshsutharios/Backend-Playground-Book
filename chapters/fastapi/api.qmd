@@ -1,3 +1,7 @@
+---
+aliases: ["/api.html"]
+---
+
 # Request bodies and responses
 
 Continue in the same Python file with the [nested Order model](validators.qmd). Save it as `main.py`.

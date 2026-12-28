@@ -1,3 +1,7 @@
+---
+aliases: ["/middleware.html"]
+---
+
 # Middleware and Postman
 
 Two customers send identical orders. How do you tell their requests apart in a log? Give each request its own ID.

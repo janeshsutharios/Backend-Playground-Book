@@ -1,3 +1,7 @@
+---
+aliases: ["/search.html"]
+---
+
 # Full-text search with GIN
 
 A customer types “spicy pizza”. Can the menu find “Spicy Italian pizzas”?

@@ -1,3 +1,7 @@
+---
+aliases: ["/cte.html"]
+---
+
 # Subqueries and CTEs
 
 Which restaurants beat the average of all customer reviews? First calculate the benchmark.
