@@ -54,7 +54,7 @@ format:
       light: cosmo
       dark: darkly
     respect-user-color-scheme: true
-    css: styles.css
+    css: [styles.css, theme-switch.css]
     code-copy: true
     code-overflow: wrap
     toc: true

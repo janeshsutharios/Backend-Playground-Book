@@ -1,0 +1,16 @@
+/* Show the theme the reader can switch to using the bundled Bootstrap Icons. */
+button.quarto-color-scheme-toggle > i.bi {
+  display: none;
+}
+
+button.quarto-color-scheme-toggle::before {
+  content: "\f495"; /* moon-stars-fill */
+  font: normal 1.1rem/1 "bootstrap-icons";
+  vertical-align: middle;
+  color: var(--book-accent);
+}
+
+button.quarto-color-scheme-toggle[aria-checked="true"]::before {
+  content: "\f5a1"; /* sun-fill */
+  color: #ffd166;
+}
