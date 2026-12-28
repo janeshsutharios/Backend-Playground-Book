@@ -1,0 +1,35 @@
+# Request bodies and responses
+
+Continue in the same Python file with the [nested Order model](validators.qmd). Save it as `main.py`.
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI(title="JFoodGo")
+
+@app.post("/orders/validate", response_model=Order)
+def validate_order(order: Order):
+    return order
+```
+
+Run `uv add fastapi uvicorn python-multipart` followed by `uv run uvicorn main:app --reload`. Open `http://127.0.0.1:8000/docs`.
+
+**Where does validation happen?** FastAPI sees `order: Order` and validates the incoming body before calling the function. The response model controls the outgoing fields and serialization. You can return the object directly.
+
+Try this JSON body in Postman using `POST /orders/validate`.
+
+```json
+{
+  "items": [{"menu_item_id": 301, "quantity": 5}],
+  "delivery_address": {"city": "Ahmedabad", "pincode": "380001"},
+  "is_bulk_order": true
+}
+```
+
+Change `quantity` to zero. The default response is 422 and the error location includes `items, 0, quantity`. Index zero means the first item.
+
+::: {.callout-tip collapse="true"}
+## Does this endpoint place an order?
+
+It validates and returns the body. Saving an order requires a database transaction.
+:::

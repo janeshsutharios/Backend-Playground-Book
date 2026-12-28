@@ -1,0 +1,27 @@
+# File uploads
+
+A restaurant uploads a logo. In Postman select **Body → form-data**, add a File field named `file`, then select a PNG or JPEG.
+
+```python
+from fastapi import HTTPException, UploadFile
+
+@app.post("/restaurants/{restaurant_id}/logo")
+async def logo(restaurant_id: int, file: UploadFile):
+    if file.content_type not in {"image/png", "image/jpeg"}:
+        raise HTTPException(415, "Expected PNG or JPEG")
+    if file.size == 0:
+        raise HTTPException(400, "Empty file")
+    if file.size is None or file.size > 2 * 1024 * 1024:
+        raise HTTPException(413, "Cannot accept this file size")
+    return {"name": file.filename, "bytes": file.size}
+```
+
+This exercise checks metadata and returns it. The client declares the MIME type. Before storing a real logo, verify the content with an image decoder and limit incoming request size at the server. The endpoint sees the file after multipart parsing.
+
+`await file.read(512)` consumes up to 512 bytes. `await file.seek(0)` rewinds it.
+
+::: {.callout-tip collapse="true"}
+## What status should a three MiB PNG produce?
+
+413. The maximum here is two MiB, or 2,097,152 bytes.
+:::

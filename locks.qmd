@@ -1,0 +1,44 @@
+# Locks and deadlocks
+
+One pizza remains. Open two psql sessions against the same disposable practice database. Run this setup once in A. A regular table makes the exercise visible in both sessions.
+
+```sql
+CREATE TABLE pizza_lock_lab (
+    id int PRIMARY KEY,
+    stock int NOT NULL CHECK (stock >= 0),
+    version int NOT NULL DEFAULT 1
+);
+INSERT INTO pizza_lock_lab (id, stock) VALUES (301, 1), (302, 1);
+```
+
+**1. Run these lines in A, then in B.** Leave A open.
+
+```sql
+BEGIN;
+SELECT stock FROM pizza_lock_lab WHERE id = 301 FOR UPDATE;
+```
+
+A sees 1. B waits. Ordinary SELECT queries can still read committed data.
+
+**2. In A, sell the pizza.**
+
+```sql
+UPDATE pizza_lock_lab SET stock = stock - 1 WHERE id = 301;
+COMMIT;
+```
+
+B now sees 0 under READ COMMITTED. In B run `ROLLBACK;` and reject the order.
+
+**Deadlock** · A holds pizza and waits for bread. B holds bread and waits for pizza. PostgreSQL aborts one transaction. Reduce this risk by acquiring both locks in the same order everywhere.
+
+```sql
+BEGIN;
+SELECT * FROM pizza_lock_lab WHERE id IN (301, 302) ORDER BY id FOR UPDATE;
+ROLLBACK;
+```
+
+::: {.callout-tip collapse="true"}
+## Is ROW EXCLUSIVE a row lock?
+
+Despite the name, it is a table-level lock acquired by writes. FOR UPDATE locks the selected rows.
+:::

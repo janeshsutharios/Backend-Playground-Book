@@ -1,0 +1,33 @@
+# Full-text search with GIN
+
+A customer types “spicy pizza”. Can the menu find “Spicy Italian pizzas”?
+
+```sql
+ALTER TABLE menu_items ADD COLUMN search_vector tsvector
+GENERATED ALWAYS AS (to_tsvector('english', name)) STORED;
+
+INSERT INTO menu_items VALUES
+    (304, 201, 'Spicy Italian pizzas', 32000, 4, true, DEFAULT);
+
+CREATE INDEX menu_search ON menu_items USING gin (search_vector);
+SELECT name FROM menu_items
+WHERE search_vector @@ plainto_tsquery('english', 'spicy pizza');
+```
+
+**Expected match** · Spicy Italian pizzas.
+
+| Piece | Role |
+|---|---|
+| to_tsvector | Normalize the stored words |
+| tsvector | Store searchable terms and positions |
+| plainto_tsquery | Turn plain input into search terms joined by AND |
+| @@ | Test whether the document matches |
+| GIN | Look up rows containing those terms |
+
+The stored generated column updates when the name changes. A trigger runs a function on events such as INSERT or UPDATE and can handle more complex logic. For a combined name and description use `name || ' ' || coalesce(description, '')` on a table with both columns.
+
+::: {.callout-tip collapse="true"}
+## Would “Italian pizza” alone match this search?
+
+No. The search also requires the normalized term for spicy.
+:::

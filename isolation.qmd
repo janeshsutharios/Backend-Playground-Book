@@ -1,0 +1,27 @@
+# What can another transaction see?
+
+You read 10 pizzas. Another customer buys two and commits. You run the same SELECT again within your transaction.
+
+```sql
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT stock_qty FROM menu_items WHERE id = 301;
+-- Another session commits a change to the shared table here.
+SELECT stock_qty FROM menu_items WHERE id = 301;
+COMMIT;
+```
+
+| Isolation | Second read in this example | Useful for |
+|---|---|---|
+| READ COMMITTED | 8 | Browsing a changing menu |
+| REPEATABLE READ | 10 | Several queries for one sales report |
+| SERIALIZABLE | 10 if successful | Rules spanning several rows |
+
+These numbers illustrate a shared table starting at 10. For a hands-on setup see [two sessions](locks.qmd). PostgreSQL defaults to READ COMMITTED. REPEATABLE READ keeps the snapshot taken at the first data statement.
+
+**Last coupon** · At 99 redemptions, two customers could both count 99. If every writer checks and inserts under SERIALIZABLE, PostgreSQL can abort one conflicting transaction. Retry the entire transaction on SQLSTATE `40001`, including the count.
+
+::: {.callout-tip collapse="true"}
+## Does SERIALIZABLE make everybody wait in a queue?
+
+Concurrent execution is allowed. Successful transactions must have an outcome consistent with some serial order.
+:::

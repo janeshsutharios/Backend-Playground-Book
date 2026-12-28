@@ -1,0 +1,32 @@
+# Subqueries and CTEs
+
+Which restaurants beat the average of all customer reviews? First calculate the benchmark.
+
+```sql
+SELECT restaurant_id, AVG(rating) AS stars
+FROM reviews
+GROUP BY restaurant_id
+HAVING AVG(rating) > (SELECT AVG(rating) FROM reviews);
+```
+
+The inner SELECT is a **subquery**. The ratings 5, 4 and 3 average to 4. Pizza House scores 4.5.
+
+A **common table expression** names an intermediate result for one statement. Here's the same question with the restaurant averages named.
+
+```sql
+WITH scores AS (
+    SELECT restaurant_id, AVG(rating) AS stars
+    FROM reviews
+    GROUP BY restaurant_id
+)
+SELECT * FROM scores
+WHERE stars > (SELECT AVG(rating) FROM reviews);
+```
+
+Read the WITH block first to understand the logic. PostgreSQL can optimize the physical execution order.
+
+::: {.callout-tip collapse="true"}
+## Can the next SQL statement query scores?
+
+No. The CTE belongs to this statement only.
+:::

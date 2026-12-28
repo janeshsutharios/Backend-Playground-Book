@@ -1,0 +1,31 @@
+# Read a query plan
+
+A three-row table fits on a tiny number of pages. Give the planner a larger temporary dataset so it has a meaningful choice.
+
+```sql
+CREATE TEMP TABLE menu_bench AS
+SELECT n AS id, n % 1000 AS restaurant_id, n % 3 <> 0 AS is_available
+FROM generate_series(1, 100000) AS n;
+ANALYZE menu_bench;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM menu_bench WHERE restaurant_id = 101 AND is_available;
+
+CREATE INDEX bench_lookup ON menu_bench (restaurant_id, is_available);
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM menu_bench WHERE restaurant_id = 101 AND is_available;
+```
+
+| Plan node | Picture it |
+|---|---|
+| Seq Scan | Read every page |
+| Index Scan | Follow matching entries to individual rows |
+| Bitmap Index Scan → Bitmap Heap Scan | Collect locations, then visit table pages in groups |
+
+`EXPLAIN` estimates. `EXPLAIN ANALYZE` runs the statement, including writes. Compare estimated rows with actual rows per loop, then compare buffers and execution time. Cost units are different from milliseconds. Repeat both runs to account for warm caches.
+
+::: {.callout-tip collapse="true"}
+## Does an index guarantee an Index Scan?
+
+No. A sequential scan can be cheaper when most rows match.
+:::

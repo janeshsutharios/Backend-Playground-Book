@@ -1,0 +1,26 @@
+# Start here {.unnumbered}
+
+**Two customers tap Buy on the last pizza. Who gets it?**
+
+The answer depends on what happens between a phone sending an order and PostgreSQL committing it. Follow one food delivery app, JFoodGo, from a JSON request to a saved row.
+
+## Choose a question
+
+| If you want to know… | Open |
+|---|---|
+| Why did FastAPI return 422? | [Nested validation](validators.qmd) |
+| Which request was slow? | [Middleware and Postman](middleware.qmd) |
+| How can I practice SQL safely? | [The temporary SQL lab](lab.qmd) |
+| Why did a restaurant disappear from my results? | [Joins](joins.qmd) |
+| How can two customers compete for one pizza? | [Two-session locking exercise](locks.qmd) |
+| Why did my new object get an ID before commit? | [Session lifecycle](sessions.qmd) |
+
+## How to use the book
+
+Read one chapter. Predict the output. Run the example and open the question at the bottom to check your understanding.
+
+For the API walkthrough, start with [Pydantic models](models.qmd) and append each Python example to the same file through file uploads. For SQL, start with [Docker](docker.qmd) and keep the same psql session open. Prices are stored in integer paise, so 29,900 means ₹299.
+
+## Reference shelf
+
+For deeper reading, see the [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/), [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/), [PostgreSQL 16 manual](https://www.postgresql.org/docs/16/index.html) and [SQLAlchemy ORM guide](https://docs.sqlalchemy.org/en/20/orm/).

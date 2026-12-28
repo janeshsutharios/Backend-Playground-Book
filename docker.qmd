@@ -1,0 +1,46 @@
+# PostgreSQL and Redis in Docker
+
+The menu needs durable storage. A frequently read menu can also have a fast cached copy. Start PostgreSQL and Redis with this local `docker-compose.yml`.
+
+```yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jfoodgo
+      POSTGRES_DB: jfoodgo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local password}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+volumes:
+  postgres_data:
+```
+
+Set `POSTGRES_PASSWORD` in your local shell before starting. For a new lab, use a fresh password and keep it for later connections.
+
+```bash
+docker compose up -d
+docker compose ps
+docker compose exec redis redis-cli ping
+docker compose exec postgres psql -U jfoodgo -d jfoodgo
+```
+
+Redis replies `PONG`. In psql, run `SELECT version();`. Stay connected for the [SQL lab](lab.qmd).
+
+| Docker term | What it does |
+|---|---|
+| Image | Packages the software |
+| Container | Runs a copy |
+| Network | Lets services reach each other by name |
+| Named volume | Keeps PostgreSQL data across container replacement |
+
+`docker compose stop` pauses your work by stopping the containers. Use `docker compose start` to resume.
+
+::: {.callout-tip collapse="true"}
+## Which port should FastAPI use on your Mac?
+
+5433. Another service on the Compose network uses postgres:5432.
+:::

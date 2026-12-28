@@ -1,0 +1,30 @@
+# GROUP BY and HAVING
+
+Show open restaurants with at least two reviews and an average rating of four or more.
+
+```sql
+SELECT r.name, ROUND(AVG(v.rating), 2) AS stars,
+       COUNT(v.id) AS review_count
+FROM restaurants r
+LEFT JOIN reviews v ON v.restaurant_id = r.id
+WHERE r.is_open
+GROUP BY r.id, r.name
+HAVING COUNT(v.id) >= 2 AND AVG(v.rating) >= 4;
+```
+
+**Result** · Pizza House, 4.50 stars, 2 reviews.
+
+| Step | What survives |
+|---|---|
+| WHERE | Open restaurants |
+| GROUP BY | One group per restaurant |
+| AVG and COUNT | A score and a review count per group |
+| HAVING | Groups meeting both thresholds |
+
+`SUM` adds values. `MIN` and `MAX` give the extremes. Filtering out bad reviews with `WHERE rating >= 4` before calculating the average would inflate the score.
+
+::: {.callout-tip collapse="true"}
+## Remove WHERE and HAVING. What is Pasta House's count?
+
+COUNT(v.id) gives zero because the joined review ID is NULL. COUNT(*) counts the placeholder row and gives one.
+:::

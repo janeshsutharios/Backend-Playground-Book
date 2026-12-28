@@ -1,0 +1,36 @@
+# Keys, constraints and deletion
+
+What should happen to the receipt when someone deletes a dish? Use these illustrative constraints in a fresh lab after [loading the tables](lab.qmd).
+
+```sql
+CREATE TEMP TABLE orders (
+    id int PRIMARY KEY,
+    status text NOT NULL DEFAULT 'pending'
+);
+CREATE TEMP TABLE order_items (
+    id int PRIMARY KEY,
+    order_id int NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    menu_item_id int NOT NULL REFERENCES menu_items(id) ON DELETE RESTRICT,
+    quantity int NOT NULL CHECK (quantity BETWEEN 1 AND 10),
+    UNIQUE (order_id, menu_item_id)
+);
+```
+
+| Rule | Effect |
+|---|---|
+| PRIMARY KEY | Identifies one row |
+| FOREIGN KEY via REFERENCES | Requires an existing parent for a non-null ID |
+| CASCADE | Deleting an order deletes its lines |
+| RESTRICT | A referenced menu item cannot be deleted |
+| UNIQUE | One line per dish in this order |
+| CHECK | Reject quantities outside 1–10 |
+| NOT NULL | Reject missing values represented by NULL |
+| DEFAULT | Supply pending when status is omitted |
+
+A real order history usually needs retention rules. Mark a retired dish unavailable to keep its references intact.
+
+::: {.callout-tip collapse="true"}
+## Why use NOT NULL and CHECK together?
+
+A CHECK passes when its expression evaluates to unknown. NOT NULL closes that gap.
+:::

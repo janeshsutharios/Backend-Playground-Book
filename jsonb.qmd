@@ -1,0 +1,36 @@
+# JSONB and delivery addresses
+
+A customer moves to Surat. Yesterday's receipt still needs the Ahmedabad delivery address.
+
+```sql
+CREATE TEMP TABLE deliveries (id int, address_snapshot jsonb);
+INSERT INTO deliveries VALUES
+    (501, '{"city":"Ahmedabad","location":{"pin":"380001"}}');
+
+SELECT address_snapshot -> 'city' AS json_city,
+       address_snapshot ->> 'city' AS city_text,
+       address_snapshot -> 'location' ->> 'pin' AS pin
+FROM deliveries;
+```
+
+| Operator | Result |
+|---|---|
+| `-> 'city'` | JSONB string `"Ahmedabad"` |
+| `->> 'city'` | Text `Ahmedabad` |
+| `@>` | Whether the left JSON contains the right JSON |
+
+**Navigate with one arrow. Extract text with two.**
+
+```sql
+CREATE INDEX delivery_city ON deliveries ((address_snapshot ->> 'city'));
+SELECT * FROM deliveries WHERE address_snapshot ->> 'city' = 'Ahmedabad';
+
+CREATE INDEX delivery_data ON deliveries USING gin (address_snapshot);
+SELECT * FROM deliveries WHERE address_snapshot @> '{"city":"Ahmedabad"}';
+```
+
+::: {.callout-tip collapse="true"}
+## Which index matches filtering by the extracted city text?
+
+The B-tree expression index delivery_city.
+:::

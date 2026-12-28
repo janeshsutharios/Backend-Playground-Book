@@ -1,0 +1,57 @@
+# A reusable SQL lab
+
+Paste this once into a fresh psql session in a practice database. These temporary tables disappear when you disconnect. Use the same session for the following SQL chapters.
+
+```sql
+CREATE TEMP TABLE restaurants (
+    id int PRIMARY KEY,
+    name text NOT NULL,
+    cuisine text NOT NULL,
+    is_open boolean NOT NULL DEFAULT true
+);
+CREATE TEMP TABLE menu_items (
+    id int PRIMARY KEY,
+    restaurant_id int NOT NULL REFERENCES restaurants(id),
+    name text NOT NULL,
+    price_cents int NOT NULL CHECK (price_cents >= 0),
+    stock_qty int NOT NULL CHECK (stock_qty >= 0),
+    is_available boolean NOT NULL DEFAULT true
+);
+CREATE TEMP TABLE reviews (
+    id int PRIMARY KEY,
+    restaurant_id int NOT NULL REFERENCES restaurants(id),
+    rating int NOT NULL CHECK (rating BETWEEN 1 AND 5)
+);
+INSERT INTO restaurants VALUES
+    (201, 'Pizza House', 'Italian', true),
+    (202, 'Dosa House', 'Indian', true),
+    (203, 'Pasta House', 'Italian', false);
+INSERT INTO menu_items VALUES
+    (301, 201, 'Pizza', 29900, 1, true),
+    (302, 201, 'Garlic bread', 14900, 5, true),
+    (303, 202, 'Dosa', 10000, 3, true);
+INSERT INTO reviews VALUES
+    (1, 201, 5), (2, 201, 4), (3, 202, 3);
+```
+
+**Predict the output** before running this query.
+
+```sql
+SELECT name, price_cents / 100.0 AS rupees
+FROM menu_items
+WHERE restaurant_id = 201
+ORDER BY id;
+```
+
+| Item | Rupees |
+|---|---:|
+| Pizza | 299 |
+| Garlic bread | 149 |
+
+This small dataset makes results easy to check by hand. It uses three of the eight tables in the full design. Later examples with other tables illustrate separate schema fragments.
+
+::: {.callout-tip collapse="true"}
+## Which restaurant has no reviews?
+
+Pasta House, ID 203. Keep that restaurant in mind when you study LEFT JOIN.
+:::

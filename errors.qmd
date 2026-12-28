@@ -1,0 +1,38 @@
+# One place for API errors
+
+A restaurant can exist with an empty menu. A missing restaurant means something different. Give clients a clear way to distinguish them.
+
+```python
+from fastapi.responses import JSONResponse
+
+class RestaurantMissing(Exception):
+    pass
+
+@app.exception_handler(RestaurantMissing)
+async def missing(request: Request, exc: RestaurantMissing):
+    return JSONResponse(
+        status_code=404,
+        content={"code": "restaurant_missing"}
+    )
+
+@app.get("/restaurants/{restaurant_id}/menu")
+def get_menu(restaurant_id: int):
+    menus = {201: ["Pizza"], 202: []}
+    if restaurant_id not in menus:
+        raise RestaurantMissing()
+    return menus[restaurant_id]
+```
+
+| GET menu for | Response |
+|---|---|
+| 202 | 200 and an empty list |
+| 999 | 404 and the error code |
+| abc | 422 from integer validation |
+
+The decorator registers one handler for this exception across the app. Keep unexpected failure details in server logs.
+
+::: {.callout-tip collapse="true"}
+## Why avoid `if not menus.get(restaurant_id)`?
+
+It treats both an empty list and a missing key as false.
+:::

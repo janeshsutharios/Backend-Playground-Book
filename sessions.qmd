@@ -1,0 +1,40 @@
+# Sessions, flush and commit
+
+An engine serves the process. A session tracks one unit of work. Add this dependency alongside your engine.
+
+```python
+from sqlalchemy.orm import Session
+
+def get_db():
+    with Session(engine) as db:
+        yield db
+```
+
+In a synchronous FastAPI route, `db: Session = Depends(get_db)` receives the yielded session. The context manager closes it during cleanup. Use a separate AsyncSession per concurrent async task with an async engine and await database I/O.
+
+Suppose a new order needs a generated ID before you can write its items. This sketch assumes mapped Order and OrderItem objects.
+
+```python
+with db.begin():
+    db.add(order)
+    db.flush()
+    line.order_id = order.id
+    db.add(line)
+```
+
+| Operation | What happens |
+|---|---|
+| add | Track the object |
+| flush | Send pending SQL, allowing rollback |
+| commit | Flush and finish the transaction |
+| rollback | Undo pending transaction changes |
+| expire | Discard cached attributes for reloading |
+| close | Release session resources |
+
+A successful `db.begin()` block commits. An escaping exception rolls it back. By default commit expires ORM attributes. Accessing an expired field on an attached object may run a SELECT.
+
+::: {.callout-tip collapse="true"}
+## Does yield commit an order?
+
+No. Choose the transaction boundary explicitly. The dependency handles session lifetime.
+:::

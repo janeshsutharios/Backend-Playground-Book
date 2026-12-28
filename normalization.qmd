@@ -1,0 +1,30 @@
+# Normalization and snapshots
+
+If Janesh changes his phone number, how many rows should you edit? Ideally one user row.
+
+```sql
+-- One line per dish, assuming each dish occurs once per order.
+CREATE TEMP TABLE receipt_lines (
+    order_id int,
+    menu_item_id int,
+    quantity int NOT NULL CHECK (quantity > 0),
+    unit_price_cents int NOT NULL,
+    PRIMARY KEY (order_id, menu_item_id)
+);
+```
+
+| Rule | Problem | Fix |
+|---|---|---|
+| 1NF | “Pizza, bread” with “2, 1” in one row | Give each line its own row |
+| 2NF | Current dish name depends only on menu item ID | Keep it with the menu item |
+| 3NF | Customer ID determines the customer's current phone | Keep the phone with the user |
+
+**What should stay frozen?** If pizza goes from ₹299 to ₹349 tomorrow, yesterday's receipt still says ₹299. Save `unit_price_cents` and the delivery `address_snapshot` at checkout. Those are historical facts.
+
+Storing a total you could recompute is intentional denormalization. Keep it consistent with the line items, taxes and discounts in the checkout transaction.
+
+::: {.callout-tip collapse="true"}
+## Where should the current pizza price live?
+
+In menu_items. Each order line holds the price paid at that time.
+:::

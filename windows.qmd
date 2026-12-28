@@ -1,0 +1,35 @@
+# Window functions
+
+A leaderboard needs each row plus its position. Try two equal scores.
+
+```sql
+WITH scores(id, stars) AS (
+    VALUES (201, 5), (202, 4), (203, 4), (204, 3)
+)
+SELECT id, stars,
+    ROW_NUMBER() OVER (ORDER BY stars DESC, id) AS position,
+    RANK() OVER w AS rank,
+    DENSE_RANK() OVER w AS dense,
+    LAG(stars) OVER (ORDER BY stars DESC, id) AS previous,
+    LEAD(stars) OVER (ORDER BY stars DESC, id) AS following
+FROM scores
+WINDOW w AS (ORDER BY stars DESC)
+ORDER BY stars DESC, id;
+```
+
+| ID | Stars | Position | Rank | Dense | Previous | Following |
+|---|---:|---:|---:|---:|---:|---:|
+|201|5|1|1|1|NULL|4|
+|202|4|2|2|2|5|4|
+|203|4|3|2|2|4|3|
+|204|3|4|4|3|4|NULL|
+
+**ROW_NUMBER** counts rows. **RANK** leaves gaps after ties. **DENSE_RANK** counts distinct scores. LAG looks back and LEAD looks ahead.
+
+To restart per cuisine, use `RANK() OVER (PARTITION BY cuisine ORDER BY stars DESC)` on data containing both columns.
+
+::: {.callout-tip collapse="true"}
+## Why leave ID out of the rank ordering?
+
+Adding unique IDs would break the tie between the two four-star restaurants.
+:::

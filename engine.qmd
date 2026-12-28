@@ -1,0 +1,37 @@
+# Engines and connection pools
+
+Ten customers arrive together. How many PostgreSQL connections can this application process borrow? Install `uv add sqlalchemy 'psycopg[binary]'` and save the example as `db.py`.
+
+```python
+import os
+from sqlalchemy import URL, create_engine, text
+
+url = URL.create(
+    "postgresql+psycopg", username="jfoodgo",
+    password=os.environ["POSTGRES_PASSWORD"],
+    host="127.0.0.1", port=5433, database="jfoodgo"
+)
+engine = create_engine(
+    url, pool_size=5, max_overflow=3, pool_pre_ping=True
+)
+
+if __name__ == "__main__":
+    with engine.connect() as connection:
+        print(connection.scalar(text("SELECT 1")))
+```
+
+Run `uv run python db.py` using the password from the [Docker lab](docker.qmd). Expect 1. Importing the module builds the engine. The main guard runs the connection check only when invoked as a script.
+
+| Setting | Meaning |
+|---|---|
+| pool_size=5 | Keep up to five connections ready for reuse |
+| max_overflow=3 | Allow three more during a spike |
+| pool_pre_ping=True | Check connections for liveness on checkout |
+
+Connections open on demand. Exiting the with block returns the connection to the pool.
+
+::: {.callout-tip collapse="true"}
+## Ten simultaneous borrowers, one connection each. Who waits?
+
+At most eight can hold connections here. Two wait until a connection returns or the pool times out.
+:::

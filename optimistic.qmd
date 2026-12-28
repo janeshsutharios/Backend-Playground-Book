@@ -1,0 +1,49 @@
+# Optimistic vs pessimistic checkout
+
+Repeat the [pizza exercise](locks.qmd) with a version counter. Reset the practice row once before either customer reads.
+
+```sql
+UPDATE pizza_lock_lab SET stock = 1, version = 1 WHERE id = 301;
+
+-- Both customers read this before either writes.
+SELECT stock, version FROM pizza_lock_lab WHERE id = 301;
+
+-- Each attempts this statement with the version they read.
+UPDATE pizza_lock_lab
+SET stock = stock - 1, version = version + 1
+WHERE id = 301 AND version = 1 AND stock > 0
+RETURNING stock, version;
+```
+
+| Step | Janesh's variable | Amit's variable | Database version |
+|---|---:|---:|---:|
+| Both read | 1 | 1 | 1 |
+| Janesh commits | 1 | 1 | 2 |
+| Amit tries | 1 | 1 | 2 |
+
+**How does Python remember?** Each call keeps its own local variable. With a Psycopg 3 connection using default tuple rows, this function reserves one portion.
+
+```python
+def reserve(conn):
+    with conn.transaction():
+        row = conn.execute(
+            "SELECT version FROM pizza_lock_lab WHERE id = 301"
+        ).fetchone()
+        if row is None:
+            return False
+        old_version = row[0]
+        result = conn.execute(
+            "UPDATE pizza_lock_lab SET stock = stock - 1, version = version + 1 "
+            "WHERE id = 301 AND version = %s AND stock > 0",
+            (old_version,),
+        )
+        return result.rowcount == 1
+```
+
+Pessimistic locking reserves the row first. Optimistic concurrency checks the earlier version at write time. All writers must increment the counter for version checks to detect every change.
+
+::: {.callout-tip collapse="true"}
+## Does zero rows updated always mean sold out?
+
+It could also mean a changed version or missing row. Recheck before reporting a specific reason.
+:::

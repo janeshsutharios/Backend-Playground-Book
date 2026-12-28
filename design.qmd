@@ -1,0 +1,27 @@
+# One order, eight tables
+
+Janesh buys two pizzas and a garlic bread. Which facts belong together?
+
+```sql
+SELECT 2 * 29900 + 14900 AS total_cents;
+-- 74700 paise = ₹747
+```
+
+| Table | One row represents | Example |
+|---|---|---|
+| users | A person with a role | Customer 11, owner 12, driver 13 |
+| addresses | A saved location | Home belongs to user 11 |
+| restaurants | A place to order | Owner 12 runs Pizza House |
+| menu_items | A dish at a restaurant | Pizza 301 belongs to 201 |
+| cart_items | A customer's current selection | User 11 wants two pizzas |
+| orders | A checkout | Order 501, customer 11, driver 13 |
+| order_items | A line on a receipt | Order 501 includes two of item 301 |
+| reviews | Feedback on a delivered order | Five stars for 501 |
+
+One restaurant offers many dishes. Many orders can contain the same dish. The junction table `order_items` connects orders to dishes and records each quantity.
+
+::: {.callout-tip collapse="true"}
+## Why keep both cart items and order items?
+
+A customer can empty the cart after checkout. The receipt still needs its original lines.
+:::

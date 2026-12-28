@@ -1,0 +1,30 @@
+# B-tree, composite and partial indexes
+
+Customers open a restaurant and ask for available dishes under ₹200. What should PostgreSQL be able to look up?
+
+```sql
+CREATE INDEX menu_by_price ON menu_items (price_cents);
+CREATE INDEX menu_by_status ON menu_items (restaurant_id, is_available);
+CREATE INDEX available_by_price ON menu_items (restaurant_id, price_cents)
+WHERE is_available;
+
+SELECT name FROM menu_items
+WHERE restaurant_id = 201 AND is_available AND price_cents < 20000;
+```
+
+These are alternatives to compare in the lab. Real indexes cost space and add work to writes.
+
+| Design | What changes |
+|---|---|
+| B-tree | Ordered keys support equality, ranges and sorting |
+| Composite | More than one key. Leading columns usually give the best starting point |
+| Partial | Only rows satisfying the predicate enter the index |
+| GIN | Maps components such as tags or words to matching rows |
+
+**Columns and rows are separate choices.** The third index is both composite and partial. For open restaurants try `CREATE INDEX open_cuisine ON restaurants (cuisine) WHERE is_open;`.
+
+::: {.callout-tip collapse="true"}
+## Can an unavailable item appear in available_by_price?
+
+No. When availability changes, PostgreSQL maintains the index automatically.
+:::

@@ -1,0 +1,32 @@
+# Pydantic models
+
+A customer orders two pizzas. The app sends the quantity as `"2"`. What reaches Python?
+
+```python
+from pydantic import BaseModel, ConfigDict, Field
+
+class OrderItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    menu_item_id: int
+    quantity: int = Field(default=1, ge=1, le=10)
+
+item = OrderItem.model_validate({"menu_item_id": 301, "quantity": "2"})
+print(item.model_dump())  # {'menu_item_id': 301, 'quantity': 2}
+```
+
+**The class declares the rules.** `model_validate()` applies them. By default Pydantic converts this numeric string to an integer.
+
+| Declaration | What it controls |
+|---|---|
+| `BaseModel` | Validation and serialization |
+| `ConfigDict(extra="forbid")` | Reject unknown keys anywhere on this model |
+| `Field(ge=1, le=10)` | Accept 1 through 10 inclusive |
+| `default=1` | Use one when quantity is omitted |
+
+`model_dump()` produces a Python dictionary. Use `model_dump_json()` for a JSON string.
+
+::: {.callout-tip collapse="true"}
+## What if the client sends `quanity` by mistake?
+
+The extra key is rejected. This prevents a misspelling from silently ordering one pizza.
+:::

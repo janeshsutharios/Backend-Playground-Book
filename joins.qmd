@@ -1,0 +1,43 @@
+# Four joins, one menu
+
+Which restaurants have reviews? First decide who gets to stay when the other side has no match.
+
+```sql
+SELECT r.name, v.rating
+FROM restaurants AS r
+LEFT JOIN reviews AS v ON v.restaurant_id = r.id
+ORDER BY r.id, v.id;
+```
+
+| Restaurant | Rating |
+|---|---:|
+| Pizza House | 5 |
+| Pizza House | 4 |
+| Dosa House | 3 |
+| Pasta House | NULL |
+
+**Read left to right.** `FROM` introduces the left table. `JOIN` introduces the right table. `ON` decides which rows match.
+
+| Replace LEFT JOIN with | Rows kept |
+|---|---|
+| INNER JOIN | Matches only |
+| LEFT JOIN | Matches and unmatched restaurants |
+| RIGHT JOIN | Matches and unmatched reviews |
+| FULL OUTER JOIN | Matches and unmatched rows from either side |
+
+Every review here references a restaurant. To see both unmatched sides, compare these small lists.
+
+```sql
+SELECT a.id AS yesterday, b.id AS today
+FROM (VALUES (201), (202)) AS a(id)
+FULL OUTER JOIN (VALUES (202), (203)) AS b(id)
+ON a.id = b.id;
+```
+
+201 appears only on the left, 202 matches, and 203 appears only on the right.
+
+::: {.callout-tip collapse="true"}
+## Why does Pizza House appear twice?
+
+Two reviews match its ID. A join produces a row for each match.
+:::

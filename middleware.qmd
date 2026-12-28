@@ -1,0 +1,41 @@
+# Middleware and Postman
+
+Two customers send identical orders. How do you tell their requests apart in a log? Give each request its own ID.
+
+```python
+from time import perf_counter
+from uuid import uuid4
+from fastapi import Request
+
+@app.middleware("http")
+async def trace_request(request: Request, call_next):
+    start = perf_counter()
+    request.state.request_id = str(uuid4())
+    response = await call_next(request)
+    elapsed = (perf_counter() - start) * 1000
+    response.headers["X-Request-ID"] = request.state.request_id
+    response.headers["X-Process-Time"] = f"{elapsed:.2f}ms"
+    response.headers["X-App-Name"] = app.title
+    return response
+```
+
+**Read around `call_next`.** Above it, prepare the request. Below it, modify the response. The timer stops when the response is available, before the whole body necessarily reaches the customer.
+
+In Postman send the [sample order](api.qmd) twice. Compare **Response → Headers**. Add this under **Scripts → Post-response**, then open **Test Results**.
+
+```javascript
+pm.test("JFoodGo response headers", function () {
+    const h = pm.response.headers;
+    pm.expect(h.get("X-App-Name")).to.equal("JFoodGo");
+    pm.expect(h.get("X-Request-ID")).to.match(/^[0-9a-f-]{36}$/i);
+    pm.expect(h.get("X-Process-Time")).to.match(/^\d+\.\d{2}ms$/);
+});
+```
+
+If Postman reports `127.0.0.1:80`, check that your URL includes `:8000`.
+
+::: {.callout-tip collapse="true"}
+## Will a 422 response have these headers?
+
+Yes. Normal validation errors produce responses that pass back through this middleware. An unhandled exception can interrupt that flow.
+:::

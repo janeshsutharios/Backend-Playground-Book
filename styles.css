@@ -1,0 +1,13 @@
+body { color: #192e39; line-height: 1.65; }
+h1, h2, .sidebar-title { font-weight: 700; letter-spacing: -.025em; }
+h1 { color: #103c43; }
+a, .sidebar nav[role=doc-toc] ul > li > a.active, .sidebar-item-text.sidebar-link.active { color: #00695f; }
+main table thead { background: #e8f5f1; color: #103c43; }
+main .table > :not(caption) > * > * { padding: .55rem .7rem; }
+div.sourceCode { border-radius: .5rem; border-left: 3px solid #208779; }
+#quarto-sidebar { background-color: #f6f9f9; }
+.sidebar-item-section { margin-top: .75rem; }
+.sidebar-title { line-height: 1.2; }
+@media (max-width: 700px) {
+  main table { display: block; overflow-x: auto; font-size: .91rem; }
+}

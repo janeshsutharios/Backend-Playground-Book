@@ -1,0 +1,58 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Backend Engineering Made Simple"
+  author: "Janesh Suthar"
+  site-url: https://janeshsutharios.github.io/Backend-Playground-Book/
+  repo-url: https://github.com/janeshsutharios/Backend-Playground-Book
+  repo-actions: [edit]
+  downloads: [epub]
+  search: true
+  chapters:
+    - index.qmd
+    - part: "FastAPI · From request to response"
+      chapters:
+        - models.qmd
+        - validators.qmd
+        - api.qmd
+        - middleware.qmd
+        - errors.qmd
+        - uploads.qmd
+    - part: "PostgreSQL · From tables to answers"
+      chapters:
+        - docker.qmd
+        - lab.qmd
+        - design.qmd
+        - normalization.qmd
+        - constraints.qmd
+        - joins.qmd
+        - groups.qmd
+        - cte.qmd
+        - windows.qmd
+    - part: "PostgreSQL · Checkout and performance"
+      chapters:
+        - transactions.qmd
+        - isolation.qmd
+        - indexes.qmd
+        - plans.qmd
+        - jsonb.qmd
+        - search.qmd
+        - locks.qmd
+        - optimistic.qmd
+    - part: "SQLAlchemy · Python meets PostgreSQL"
+      chapters:
+        - engine.qmd
+        - sessions.qmd
+        - orm.qmd
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    code-copy: true
+    code-overflow: wrap
+    toc: true
+  epub:
+    toc: true

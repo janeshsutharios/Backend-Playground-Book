@@ -1,0 +1,24 @@
+# BEGIN, COMMIT and ROLLBACK
+
+Try a checkout rehearsal in the [SQL lab](lab.qmd). Watch the last pizza disappear and come back.
+
+```sql
+BEGIN;
+UPDATE menu_items
+SET stock_qty = stock_qty - 1
+WHERE id = 301 AND stock_qty > 0
+RETURNING stock_qty;  -- 0
+
+ROLLBACK;
+SELECT stock_qty FROM menu_items WHERE id = 301;  -- 1
+```
+
+**BEGIN** starts the unit of work. **ROLLBACK** undoes pending changes. **COMMIT** saves them.
+
+For real checkout, deduct stock, write the order and receipt lines, then clear the cart in one transaction. If the update returns no row, stop and roll back. SQL considers a zero-row update successful, so your code must check the result.
+
+::: {.callout-tip collapse="true"}
+## Can ROLLBACK undo an earlier COMMIT?
+
+No. Once committed, correcting the order needs a new transaction.
+:::

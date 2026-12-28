@@ -1,0 +1,48 @@
+# Mapped and mapped_column
+
+How does a Python attribute become a database column? Start with a small restaurant model in `models.py`.
+
+```python
+from sqlalchemy import String, true
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+class Base(DeclarativeBase):
+    pass
+
+class Restaurant(Base):
+    __tablename__ = "restaurants"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    is_open: Mapped[bool] = mapped_column(server_default=true())
+
+print(Restaurant.__table__.columns.keys())
+```
+
+Run `uv run python models.py` to inspect the mapping without connecting to PostgreSQL.
+
+| Declaration | Meaning |
+|---|---|
+| DeclarativeBase | Shared foundation for model mappings |
+| __tablename__ | Target table name |
+| Mapped[str] | Python string, inferred non-null column |
+| mapped_column(String(100)) | Database type and length |
+| Mapped[str \| None] | Nullable by default |
+
+**Where does INSERT happen?** After creating a matching table with a migration, use this pattern in a fresh session. This minimal example is separate from the temporary SQL lab.
+
+```python
+with db.begin():
+    restaurant = Restaurant(name="Pizza House")
+    db.add(restaurant)
+    db.flush()
+    print(restaurant.id)
+```
+
+Pydantic validates the API contract. SQLAlchemy maps objects to rows. The service decides which validated fields can be saved.
+
+::: {.callout-tip collapse="true"}
+## Does declaring Restaurant create a PostgreSQL table?
+
+No. It builds mapping metadata. A migration can use that metadata to create the table.
+:::
