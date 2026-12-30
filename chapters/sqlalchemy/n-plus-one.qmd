@@ -1,0 +1,43 @@
+# Spot the N+1 query problem
+
+How can three restaurants trigger four SELECTs? Watch the SQL as Python enters the loop.
+
+Save `trace_menus.py` beside [restaurant_lab.py](joins.qmd). Enable logging after the lab creates its sample data.
+
+```python
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from restaurant_lab import Restaurant, Session, engine
+
+engine.echo = True
+base = select(Restaurant).order_by(Restaurant.id)
+batched = base.options(selectinload(Restaurant.menu_items))
+
+for label, stmt in [("Lazy", base), ("Batched", batched)]:
+    with Session(engine) as db:
+        print(label)
+        shops = db.scalars(stmt).all()
+        print("Starting loop")
+        for shop in shops:
+            print(shop.name, len(shop.menu_items))
+```
+
+Count the lines beginning with a SQL `SELECT` statement in each run. With lazy loading, `len(shop.menu_items)` triggers one query per restaurant, including those with empty menus. With `selectinload()`, the menu query runs before “Starting loop”.
+
+## Lazy vs batched SQL
+
+| In the echo log | Lazy | Select-in |
+|---|---|---|
+| Restaurant query | 1 | 1 |
+| Menu lookup | Three separate `WHERE` queries | One `IN` query |
+| Total SELECTs | 4 | 2 |
+
+A log entry saying “cached” can mean SQLAlchemy reused the compiled statement. The database still executes the query. Use echo locally because it can print parameter values.
+
+**Remember** — One parent query plus one query per parent gives you 1 + N. Look for repeated SQL with changing IDs.
+
+::: {.callout-tip collapse="true"}
+## What happens with 100 restaurants and one select-in batch?
+
+Lazy loading all menus takes 101 SELECTs. The batched version takes two.
+:::

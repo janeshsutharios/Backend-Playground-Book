@@ -1,0 +1,55 @@
+# Bulk inserts and updates
+
+Pizza House adds two dishes, sets different prices for them, then raises every price by ₹10. Which changes need individual IDs?
+
+Save `bulk.py` beside [restaurant_lab.py](joins.qmd). The lab starts with Pizza at ₹299. Prices use integer paise.
+
+```python
+from sqlalchemy import insert, select, update
+from restaurant_lab import MenuItem, Session, engine
+
+with Session(engine) as db, db.begin():
+    db.execute(insert(MenuItem), [
+        {"id": 102, "restaurant_id": 1, "name": "Burger", "price_cents": 14900},
+        {"id": 103, "restaurant_id": 1, "name": "Pasta", "price_cents": 19900},
+    ])
+
+    db.execute(update(MenuItem), [
+        {"id": 102, "price_cents": 18000},
+        {"id": 103, "price_cents": 22000},
+    ])
+
+    db.execute(
+        update(MenuItem)
+        .where(MenuItem.restaurant_id == 1)
+        .values(price_cents=MenuItem.price_cents + 1000)
+    )
+
+with Session(engine) as db:
+    for item in db.scalars(select(MenuItem).order_by(MenuItem.id)):
+        print(item.name, item.price_cents)
+```
+
+| Dish | Starting price | After individual changes | After ₹10 increase |
+|---|---:|---:|---:|
+| Pizza | ₹299 | ₹299 | ₹309 |
+| Burger | ₹149 | ₹180 | ₹190 |
+| Pasta | ₹199 | ₹220 | ₹230 |
+
+## SQL vs SQLAlchemy
+
+| SQL operation | SQLAlchemy |
+|---|---|
+| Insert several rows | `db.execute(insert(MenuItem), rows)` |
+| Update each row by its primary key | `db.execute(update(MenuItem), rows)` |
+| Apply one formula to a restaurant | `update(MenuItem).where(...).values(...)` |
+
+Each dictionary in the bulk update needs the full primary key. SQLAlchemy can batch those updates. The final price increase uses one SQL statement for every matching row.
+
+**Remember** — Different prices need a list of IDs and values. One shared rule needs a filter and a formula.
+
+::: {.callout-tip collapse="true"}
+## Why did Pizza reach ₹309 when its ID was missing from the bulk update?
+
+The final statement matches every dish at restaurant 1, including Pizza. It adds 1,000 paise to 29,900 paise.
+:::

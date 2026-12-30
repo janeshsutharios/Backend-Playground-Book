@@ -1,0 +1,43 @@
+# Lazy vs eager loading
+
+When a customer opens the restaurant list, should JFoodGo fetch each menu immediately? Decide based on what the screen displays.
+
+Save `loading.py` next to [restaurant_lab.py](joins.qmd). Each run uses a fresh session so previously loaded menus cannot hide a query.
+
+```python
+from sqlalchemy import select
+from sqlalchemy.orm import joinedload, selectinload
+from restaurant_lab import Restaurant, Session, engine
+
+
+def show_menus(stmt):
+    with Session(engine) as db:
+        for shop in db.scalars(stmt).unique().all():
+            print(shop.name, [item.name for item in shop.menu_items])
+
+
+base = select(Restaurant).order_by(Restaurant.id)
+show_menus(base)
+show_menus(base.options(joinedload(Restaurant.menu_items)))
+show_menus(base.options(selectinload(Restaurant.menu_items)))
+```
+
+All three calls show Pizza at Pizza House and empty menus for the other two restaurants. What changes is when SQLAlchemy retrieves those menus.
+
+## SQL vs SQLAlchemy
+
+| Strategy | SQL pattern | SELECTs here |
+|---|---|---:|
+| Lazy, the default here | Fetch restaurants, then one menu per accessed restaurant | 4 |
+| `joinedload()` | One `LEFT OUTER JOIN` | 1 |
+| `selectinload()` | Restaurants, then `WHERE restaurant_id IN (1, 2, 3)` | 2 |
+
+A joined collection can repeat a restaurant across SQL rows. `.unique()` returns each restaurant once and is required for this joined collection. Large `selectinload()` results can use several batches.
+
+**Remember** — Lazy waits for access. Joined brings both together. Select-in gathers menus by ID.
+
+::: {.callout-tip collapse="true"}
+## What if the screen only shows restaurant names?
+
+Use the plain query and skip menu access. That takes one SELECT here.
+:::

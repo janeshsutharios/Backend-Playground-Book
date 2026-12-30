@@ -47,6 +47,11 @@ book:
         - chapters/sqlalchemy/relationships.qmd
         - chapters/sqlalchemy/select.qmd
         - chapters/sqlalchemy/pagination.qmd
+        - chapters/sqlalchemy/joins.qmd
+        - chapters/sqlalchemy/loading.qmd
+        - chapters/sqlalchemy/n-plus-one.qmd
+        - chapters/sqlalchemy/transactions.qmd
+        - chapters/sqlalchemy/bulk.qmd
 
 format:
   html:

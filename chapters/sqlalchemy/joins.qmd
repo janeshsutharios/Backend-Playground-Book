@@ -1,0 +1,104 @@
+# Joins and aggregate queries
+
+Should Dosa House disappear from JFoodGo because it has no reviews? An inner join drops it. A left join keeps it.
+
+## Set up the restaurant lab
+
+Save this as `restaurant_lab.py`. This small SQLite database starts fresh each run. The next four lessons reuse these models. Run each example with `uv run --with 'sqlalchemy>=2.0,<2.1' python filename.py` using its own filename.
+
+```python
+from sqlalchemy import ForeignKey, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Restaurant(Base):
+    __tablename__ = "restaurants"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    menu_items: Mapped[list["MenuItem"]] = relationship()
+
+
+class MenuItem(Base):
+    __tablename__ = "menu_items"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    restaurant_id: Mapped[int] = mapped_column(ForeignKey("restaurants.id"))
+    name: Mapped[str]
+    price_cents: Mapped[int]
+    stock_qty: Mapped[int] = mapped_column(default=1)
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    restaurant_id: Mapped[int] = mapped_column(ForeignKey("restaurants.id"))
+    rating: Mapped[int]
+
+
+engine = create_engine("sqlite://")
+Base.metadata.create_all(engine)
+
+with Session(engine) as db, db.begin():
+    db.add_all([
+        Restaurant(id=1, name="Pizza House"),
+        Restaurant(id=2, name="Burger House"),
+        Restaurant(id=3, name="Dosa House"),
+    ])
+    db.flush()
+    db.add_all([
+        MenuItem(id=101, restaurant_id=1, name="Pizza", price_cents=29900),
+        Review(restaurant_id=1, rating=5),
+        Review(restaurant_id=1, rating=4),
+        Review(restaurant_id=2, rating=3),
+    ])
+```
+
+## Keep restaurants with zero reviews
+
+Save this as `ratings.py` beside the lab file.
+
+```python
+from sqlalchemy import func, select
+from restaurant_lab import Restaurant, Review, Session, engine
+
+stmt = (
+    select(Restaurant.name, func.avg(Review.rating).label("stars"),
+           func.count(Review.id).label("reviews"))
+    .outerjoin(Review, Restaurant.id == Review.restaurant_id)
+    .group_by(Restaurant.id, Restaurant.name)
+    .order_by(Restaurant.id)
+)
+
+with Session(engine) as db:
+    for row in db.execute(stmt):
+        print(row.name, row.stars, row.reviews)
+```
+
+| Restaurant | Stars | Reviews |
+|---|---:|---:|
+| Pizza House | 4.5 | 2 |
+| Burger House | 3.0 | 1 |
+| Dosa House | None | 0 |
+
+`db.execute()` gives you all three columns. `db.scalars()` would give you just the first one here.
+
+## SQL vs SQLAlchemy
+
+| SQL | SQLAlchemy |
+|---|---|
+| `INNER JOIN` | `.join(Review, ...)` |
+| `LEFT JOIN` | `.outerjoin(Review, ...)` |
+| `AVG(rating) AS stars` | `func.avg(Review.rating).label("stars")` |
+| `COUNT(reviews.id)` | `func.count(Review.id)` |
+| `GROUP BY` | `.group_by(...)` |
+
+**Remember** — Keep the restaurant with a left join. Count the review ID to get a real zero.
+
+::: {.callout-tip collapse="true"}
+## What happens if you replace outerjoin with join?
+
+Dosa House disappears. The other two averages stay the same.
+:::

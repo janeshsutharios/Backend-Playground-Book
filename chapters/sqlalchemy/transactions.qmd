@@ -1,0 +1,59 @@
+# Transactions and rollback
+
+What happens to the last pizza if checkout fails after the stock update reaches the database?
+
+Save `checkout.py` beside [restaurant_lab.py](joins.qmd). This exercise deliberately fails after a flush so you can see the rollback.
+
+```python
+from restaurant_lab import MenuItem, Session, engine
+
+try:
+    with Session(engine) as db, db.begin():
+        pizza = db.get(MenuItem, 101)
+        pizza.stock_qty -= 1
+        db.flush()
+        print("During checkout", pizza.stock_qty)  # 0
+        raise ValueError("Payment declined")
+except ValueError as error:
+    print(error)
+
+with Session(engine) as db:
+    print("After rollback", db.get(MenuItem, 101).stock_qty)  # 1
+```
+
+The exception leaves `db.begin()` before the handler catches it. SQLAlchemy rolls back the stock change. Remove the `raise` line and run the file again to see a successful commit. The final stock will be zero.
+
+## Explicit rollback
+
+For manual control, replace the first block with this pattern. Keep the final stock check.
+
+```python
+from restaurant_lab import MenuItem, Session, engine
+
+with Session(engine) as db:
+    try:
+        pizza = db.get(MenuItem, 101)
+        pizza.stock_qty -= 1
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+```
+
+The bare `raise` passes the original error to the caller. This single-user lab demonstrates transaction boundaries. For concurrent purchases, also guard the stock update as shown in [the checkout lesson](../advanced-sql/transactions.qmd).
+
+## SQL vs SQLAlchemy
+
+| SQL | Managed transaction | Manual transaction |
+|---|---|---|
+| `BEGIN` | `with db.begin():` | Session starts work automatically |
+| `COMMIT` | Block finishes successfully | `db.commit()` |
+| `ROLLBACK` | Exception escapes the block | `db.rollback()` |
+
+**Remember** — Flush sends the change. Commit keeps it. Rollback undoes it.
+
+::: {.callout-tip collapse="true"}
+## What if you catch the payment error inside the transaction and suppress it?
+
+The block can finish successfully and commit the deduction. Let the error escape the transaction block so it triggers rollback.
+:::
