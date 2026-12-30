@@ -1,6 +1,6 @@
 # Backend Engineering Made Simple
 
-[Read the book](https://janeshsutharios.github.io/Backend-Playground-Book/) · [Download the EPUB](https://janeshsutharios.github.io/Backend-Playground-Book/Backend-Engineering-Made-Simple.epub)
+[Read the book](https://janeshsutharios.github.io/Backend-Playground-Book/)
 
 Short lessons in FastAPI, PostgreSQL and SQLAlchemy using JFoodGo, a food delivery example.
 
@@ -9,4 +9,4 @@ Short lessons in FastAPI, PostgreSQL and SQLAlchemy using JFoodGo, a food delive
 1. Edit a lesson here in [chapters](chapters/) or create a file such as `chapters/sqlalchemy/relationships.qmd`. Start with a JFoodGo question, show runnable code, explain the line that matters and close with a practice question.
 2. For a new chapter, add its relative path to [the table of contents](_quarto.yml). Link to other lessons using relative paths from the chapter.
 3. Optionally run `quarto preview` from the repository root to check your changes locally.
-4. Push or merge to `main`. [Publish book](https://github.com/janeshsutharios/Backend-Playground-Book/actions/workflows/pages.yml) automatically rebuilds the website and EPUB and deploys them to GitHub Pages.
+4. Push or merge to `main`. [Publish book](https://github.com/janeshsutharios/Backend-Playground-Book/actions/workflows/pages.yml) automatically rebuilds the website and deploys it to GitHub Pages.

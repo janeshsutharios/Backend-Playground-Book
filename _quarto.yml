@@ -7,7 +7,6 @@ book:
   author: "Janesh Suthar"
   site-url: https://janeshsutharios.github.io/Backend-Playground-Book/
   repo-url: https://github.com/janeshsutharios/Backend-Playground-Book
-  downloads: [epub]
   search: true
   chapters:
     - index.qmd
@@ -47,6 +46,7 @@ book:
         - chapters/sqlalchemy/orm.qmd
         - chapters/sqlalchemy/relationships.qmd
         - chapters/sqlalchemy/select.qmd
+        - chapters/sqlalchemy/pagination.qmd
 
 format:
   html:
@@ -58,6 +58,3 @@ format:
     code-copy: true
     code-overflow: wrap
     toc: true
-  epub:
-    toc: true
-
