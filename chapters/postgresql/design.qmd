@@ -24,6 +24,15 @@ SELECT 2 * 29900 + 14900 AS total_cents;
 
 One restaurant offers many dishes. Many orders can contain the same dish. The junction table `order_items` connects orders to dishes and records each quantity.
 
+## Order vs order item
+
+| Question | `orders` | `order_items` |
+| --- | --- | --- |
+| What does one row describe? | One checkout | One line on the receipt |
+| Two pizzas and one garlic bread | One order | Two lines with quantities 2 and 1 |
+
+**Remember** — Count receipts for orders. Count lines for order items.
+
 ::: {.callout-tip collapse="true"}
 ## Why keep both cart items and order items?
 

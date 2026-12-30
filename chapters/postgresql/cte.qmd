@@ -29,6 +29,15 @@ WHERE stars > (SELECT AVG(rating) FROM reviews);
 
 Read the WITH block first to understand the logic. PostgreSQL can optimize the physical execution order.
 
+## Subquery vs CTE
+
+| Question | Subquery | CTE |
+| --- | --- | --- |
+| Where do I read it? | Inside another query | In the `WITH` section |
+| What does it do here? | Finds the overall average | Names each restaurant’s average in `scores` |
+
+**Remember** — Put a small calculation where you use it. Name a step when you want to refer to it again.
+
 ::: {.callout-tip collapse="true"}
 ## Can the next SQL statement query scores?
 

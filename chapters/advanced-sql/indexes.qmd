@@ -27,6 +27,15 @@ These are alternatives to compare in the lab. Real indexes cost space and add wo
 
 **Columns and rows are separate choices.** The third index is both composite and partial. For open restaurants try `CREATE INDEX open_cuisine ON restaurants (cuisine) WHERE is_open;`.
 
+## Composite vs partial indexes
+
+| Index definition | What gets indexed? |
+| --- | --- |
+| `(restaurant_id, is_available)` | All items, ordered by restaurant and availability |
+| `(restaurant_id) WHERE is_available` | Only available items, ordered by restaurant |
+
+**Remember** — Composite chooses the columns. Partial chooses the rows. You can use both together.
+
 ::: {.callout-tip collapse="true"}
 ## Can an unavailable item appear in available_by_price?
 

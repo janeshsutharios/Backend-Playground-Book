@@ -30,6 +30,15 @@ WHERE search_vector @@ plainto_tsquery('english', 'spicy pizza');
 
 The stored generated column updates when the name changes. A trigger runs a function on events such as INSERT or UPDATE and can handle more complex logic. For a combined name and description use `name || ' ' || coalesce(description, '')` on a table with both columns.
 
+## Literal phrase vs word search
+
+| Search in “Spicy Italian pizzas” | Match? |
+| --- | --- |
+| `name ILIKE '%spicy pizza%'` | No, Italian interrupts the phrase |
+| English full-text search for `spicy pizza` | Yes, both normalized terms occur |
+
+**Remember** — Prepare the dish with `to_tsvector`, prepare the search with `plainto_tsquery`, then match with `@@`.
+
 ::: {.callout-tip collapse="true"}
 ## Would “Italian pizza” alone match this search?
 

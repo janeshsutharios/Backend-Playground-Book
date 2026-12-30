@@ -45,6 +45,15 @@ with db.begin():
 
 Pydantic validates the API contract. SQLAlchemy maps objects to rows. The service decides which validated fields can be saved.
 
+## SQL vs SQLAlchemy
+
+| PostgreSQL column | Python declaration |
+| --- | --- |
+| `name VARCHAR(100) NOT NULL` | `name: Mapped[str] = mapped_column(String(100))` |
+| `is_open BOOLEAN NOT NULL DEFAULT TRUE` | `is_open: Mapped[bool] = mapped_column(server_default=true())` |
+
+**Remember** — Read the left side for the Python type and the right side for column settings.
+
 ::: {.callout-tip collapse="true"}
 ## Does declaring Restaurant create a PostgreSQL table?
 

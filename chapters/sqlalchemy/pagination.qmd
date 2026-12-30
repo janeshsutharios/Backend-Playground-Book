@@ -47,6 +47,17 @@ with Session(engine) as db:
 
 Two menu items can share a name. The unique ID breaks ties so each item has a predictable position while the data stays the same. Use `MenuItem.name.desc()` to put Pizza first.
 
+## SQL vs SQLAlchemy
+
+| SQL for the second page | SQLAlchemy |
+| --- | --- |
+| `WHERE restaurant_id = 1` | `.where(MenuItem.restaurant_id == 1)` |
+| `ORDER BY name ASC, id ASC` | `.order_by(MenuItem.name.asc(), MenuItem.id.asc())` |
+| `LIMIT 1` | `.limit(1)` |
+| `OFFSET 1` | `.offset(1)` |
+
+**Remember** — Which rows? `where()`. What order? `order_by()`. How many? `limit()`. How many to skip? `offset()`.
+
 ::: {.callout-tip collapse="true"}
 ## A larger menu shows 10 items per page. Which rows appear on page 3?
 

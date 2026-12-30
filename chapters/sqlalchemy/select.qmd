@@ -46,6 +46,16 @@ with Session(engine) as db:
 
 Use `db.get(Model, primary_key)` when you already know the ID.
 
+## SQL vs SQLAlchemy
+
+| SQL | SQLAlchemy |
+| --- | --- |
+| `SELECT * FROM restaurants` | `select(Restaurant)` |
+| `WHERE name = 'Pizza House'` | `.where(Restaurant.name == "Pizza House")` |
+| `WHERE id = 1` on the primary key | `db.get(Restaurant, 1)` can reuse a loaded object |
+
+**Remember** — Build with `select()`, execute with `db.scalars()`, collect with `.all()`.
+
 ::: {.callout-tip collapse="true"}
 ## Two restaurants share the name Pizza House. What happens?
 

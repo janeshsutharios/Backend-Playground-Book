@@ -46,6 +46,15 @@ def reserve(conn):
 
 Pessimistic locking reserves the row first. Optimistic concurrency checks the earlier version at write time. All writers must increment the counter for version checks to detect every change.
 
+## Pessimistic vs optimistic checkout
+
+| Step | Pessimistic | Optimistic |
+| --- | --- | --- |
+| Read the last pizza | `SELECT … FOR UPDATE` | Read stock and version |
+| Handle a competing buyer | Wait for the lock, then recheck stock | Check the old version in `UPDATE` and inspect the row count |
+
+**Remember** — Pessimistic locks before deciding. Optimistic checks whether the decision is still valid when saving.
+
 ::: {.callout-tip collapse="true"}
 ## Does zero rows updated always mean sold out?
 

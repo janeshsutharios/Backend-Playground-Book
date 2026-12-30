@@ -43,6 +43,15 @@ Redis replies `PONG`. In psql, run `SELECT version();`. Stay connected for the [
 
 `docker compose stop` pauses your work by stopping the containers. Use `docker compose start` to resume.
 
+## PostgreSQL vs Redis
+
+| Question | PostgreSQL | Redis cache |
+| --- | --- | --- |
+| Where does the order live? | Saved order row | Optional cached copy |
+| What if a cached menu expires? | Read the menu here | Refill the cache |
+
+**Remember** — Save the order in PostgreSQL. Cache a copy for quick reads.
+
 ::: {.callout-tip collapse="true"}
 ## Which port should FastAPI use on your Mac?
 

@@ -35,6 +35,15 @@ def get_menu(restaurant_id: int):
 
 The decorator registers one handler for this exception across the app. Keep unexpected failure details in server logs.
 
+## Missing restaurant vs invalid ID
+
+| Question | Who answers? | Status |
+| --- | --- | --- |
+| Can `abc` be an integer? | FastAPI validation | 422 |
+| Does restaurant 999 exist? | The menu lookup and error handler | 404 |
+
+**Remember** — An ID can be valid even when the restaurant is missing.
+
 ::: {.callout-tip collapse="true"}
 ## Why avoid `if not menus.get(restaurant_id)`?
 

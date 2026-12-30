@@ -32,6 +32,16 @@ ORDER BY stars DESC, id;
 
 To restart per cuisine, use `RANK() OVER (PARTITION BY cuisine ORDER BY stars DESC)` on data containing both columns.
 
+## Three ways to rank a tie
+
+| Function | Scores 5, 4, 4, 3 |
+| --- | --- |
+| `ROW_NUMBER()` | 1, 2, 3, 4 |
+| `RANK()` | 1, 2, 2, 4 |
+| `DENSE_RANK()` | 1, 2, 2, 3 |
+
+**Remember** — Row numbers count seats. Rank leaves gaps. Dense rank counts distinct scores.
+
 ::: {.callout-tip collapse="true"}
 ## Why leave ID out of the rank ordering?
 

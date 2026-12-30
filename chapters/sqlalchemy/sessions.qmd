@@ -37,6 +37,16 @@ with db.begin():
 
 A successful `db.begin()` block commits. An escaping exception rolls it back. By default commit expires ORM attributes. Accessing an expired field on an attached object may run a SELECT.
 
+## SQL vs SQLAlchemy
+
+| SQL operation | SQLAlchemy session |
+| --- | --- |
+| Send pending inserts or updates | `db.flush()` |
+| `COMMIT` | `db.commit()` |
+| `ROLLBACK` | `db.rollback()` |
+
+**Remember** — Flush gets the order ID. Commit keeps the order. Expire makes the next attribute read reload its value.
+
 ::: {.callout-tip collapse="true"}
 ## Does yield commit an order?
 

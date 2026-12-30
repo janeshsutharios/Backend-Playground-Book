@@ -40,6 +40,15 @@ ON a.id = b.id;
 
 201 appears only on the left, 202 matches, and 203 appears only on the right.
 
+## INNER JOIN vs LEFT JOIN
+
+| Restaurant | `INNER JOIN` | `LEFT JOIN` |
+| --- | --- | --- |
+| Pizza House with two reviews | Two rows | Two rows |
+| Pasta House with no reviews | Zero rows | One row with `NULL` rating |
+
+**Remember** — Put restaurants on the left to keep even the ones awaiting their first review.
+
 ::: {.callout-tip collapse="true"}
 ## Why does Pizza House appear twice?
 

@@ -34,6 +34,15 @@ Run `uv run python db.py` using the password from the [Docker lab](../postgresql
 
 Connections open on demand. Exiting the with block returns the connection to the pool.
 
+## Engine vs connection
+
+| Question | Engine | Connection |
+| --- | --- | --- |
+| When do you get it? | `create_engine(url)` at setup | `engine.connect()` when needed |
+| How long do you keep it? | Across requests | For the database work inside `with` |
+
+**Remember** — Keep the engine. Borrow a connection. Return it when the block ends.
+
 ::: {.callout-tip collapse="true"}
 ## Ten simultaneous borrowers, one connection each. Who waits?
 

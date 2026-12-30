@@ -24,6 +24,15 @@ These numbers illustrate a shared table starting at 10. For a hands-on setup see
 
 **Last coupon** · At 99 redemptions, two customers could both count 99. If every writer checks and inserts under SERIALIZABLE, PostgreSQL can abort one conflicting transaction. Retry the entire transaction on SQLSTATE `40001`, including the count.
 
+## Statement vs transaction snapshots
+
+| When B commits a change from 10 to 8 | `READ COMMITTED` | `REPEATABLE READ` |
+| --- | --- | --- |
+| A reads before B commits | 10 | 10 |
+| A reads again in the same transaction | 8 | 10 |
+
+**Remember** — Read committed takes a fresh picture per query. Repeatable read keeps the first picture. Serializable also checks that the result fits a one-at-a-time order.
+
 ::: {.callout-tip collapse="true"}
 ## Does SERIALIZABLE make everybody wait in a queue?
 

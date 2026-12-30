@@ -24,6 +24,16 @@ This exercise checks metadata and returns it. The client declares the MIME type.
 
 `await file.read(512)` consumes up to 512 bytes. `await file.seek(0)` rewinds it.
 
+## Upload claims vs checks
+
+| Evidence | What it tells you |
+| --- | --- |
+| `file.content_type` | What the client claims |
+| `file.size` | How many bytes arrived |
+| Image decoder | Whether those bytes form a readable image |
+
+**Remember** — A PNG label is a claim. Decode the bytes to check it.
+
 ::: {.callout-tip collapse="true"}
 ## What status should a three MiB PNG produce?
 

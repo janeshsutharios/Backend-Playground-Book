@@ -38,6 +38,15 @@ pm.test("JFoodGo response headers", function () {
 
 If Postman reports `127.0.0.1:80`, check that your URL includes `:8000`.
 
+## Before vs after the endpoint
+
+| Before `await call_next(request)` | After it returns |
+| --- | --- |
+| Record the start time | Calculate elapsed milliseconds |
+| Create the request ID | Copy it into `X-Request-ID` |
+
+**Remember** — Start the clock on the way in. Stamp the headers on the way out.
+
 ::: {.callout-tip collapse="true"}
 ## Will a 422 response have these headers?
 

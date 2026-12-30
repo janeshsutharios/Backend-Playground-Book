@@ -41,6 +41,15 @@ SELECT * FROM pizza_lock_lab WHERE id IN (301, 302) ORDER BY id FOR UPDATE;
 ROLLBACK;
 ```
 
+## Waiting vs deadlock
+
+| Situation | What happens? |
+| --- | --- |
+| A holds pizza. B wants pizza. | B waits until A releases the lock. |
+| A holds pizza and wants bread. B holds bread and wants pizza. | The wait forms a cycle. PostgreSQL aborts one transaction. |
+
+**Remember** — A line can move. A circle gets stuck. Lock dishes in the same ID order.
+
 ::: {.callout-tip collapse="true"}
 ## Is ROW EXCLUSIVE a row lock?
 

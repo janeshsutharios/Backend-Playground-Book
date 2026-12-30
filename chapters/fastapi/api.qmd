@@ -32,6 +32,15 @@ Try this JSON body in Postman using `POST /orders/validate`.
 
 Change `quantity` to zero. The default response is 422 and the error location includes `items, 0, quantity`. Index zero means the first item.
 
+## Python vs FastAPI
+
+| Task | Plain Python | FastAPI endpoint |
+| --- | --- | --- |
+| Read an order | `Order.model_validate(data)` | `order: Order` |
+| Prepare a JSON response | `order.model_dump_json()` | `return order` with `response_model=Order` |
+
+**Remember** — The parameter describes what comes in. The response model describes what goes out.
+
 ::: {.callout-tip collapse="true"}
 ## Does this endpoint place an order?
 

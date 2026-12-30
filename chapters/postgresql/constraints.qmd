@@ -33,6 +33,15 @@ CREATE TEMP TABLE order_items (
 
 A real order history usually needs retention rules. Mark a retired dish unavailable to keep its references intact.
 
+## CASCADE vs RESTRICT
+
+| Parent deletion | Rule | What happens to an existing order line? |
+| --- | --- | --- |
+| Delete its order | `CASCADE` | The line goes too |
+| Delete its menu item | `RESTRICT` | The database blocks the deletion |
+
+**Remember** — Follow the child row. CASCADE removes it. RESTRICT protects the parent while the child exists.
+
 ::: {.callout-tip collapse="true"}
 ## Why use NOT NULL and CHECK together?
 

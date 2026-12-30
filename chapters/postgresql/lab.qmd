@@ -54,6 +54,15 @@ ORDER BY id;
 
 This small dataset makes results easy to check by hand. It uses three of the eight tables in the full design. Later examples with other tables illustrate separate schema fragments.
 
+## Temporary vs regular tables
+
+| Question | `CREATE TEMP TABLE` | `CREATE TABLE` |
+| --- | --- | --- |
+| Who can query it? | The creating session | Sessions with permission |
+| After disconnecting? | Gone | A committed table remains |
+
+**Remember** — Keep the same psql session open to keep the lab.
+
 ::: {.callout-tip collapse="true"}
 ## Which restaurant has no reviews?
 

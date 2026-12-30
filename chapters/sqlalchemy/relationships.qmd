@@ -63,6 +63,16 @@ Run `uv run --with sqlalchemy python pizza_lab.py`.
 
 **One to many** means `shop.menu_items` is a list. In the other direction, **many to one** means `pizza.restaurant` is one object.
 
+## SQL vs SQLAlchemy
+
+| SQL relationship | Python expression |
+| --- | --- |
+| `menu_items.restaurant_id` | `pizza.restaurant_id` |
+| `SELECT * FROM restaurants WHERE id = 1` | `pizza.restaurant` for a pizza from restaurant 1 |
+| `SELECT * FROM menu_items WHERE restaurant_id = 1` | `shop.menu_items` for shop 1 |
+
+**Remember** — Append connects the objects. Add tracks them. Flush fills in the IDs.
+
 ::: {.callout-tip collapse="true"}
 ## What if you remove the explicit flush?
 

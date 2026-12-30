@@ -27,6 +27,15 @@ HAVING COUNT(v.id) >= 2 AND AVG(v.rating) >= 4;
 
 `SUM` adds values. `MIN` and `MAX` give the extremes. Filtering out bad reviews with `WHERE rating >= 4` before calculating the average would inflate the score.
 
+## COUNT(*) vs COUNT(review ID)
+
+| After a left join | `COUNT(*)` | `COUNT(v.id)` |
+| --- | --- | --- |
+| Two reviews | 2 | 2 |
+| No reviews | 1 | 0 |
+
+**Remember** — Count the review ID to count real reviews. The empty join row has a null ID.
+
 ::: {.callout-tip collapse="true"}
 ## Remove WHERE and HAVING. What is Pasta House's count?
 

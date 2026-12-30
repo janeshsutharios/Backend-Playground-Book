@@ -21,6 +21,15 @@ SELECT stock_qty FROM menu_items WHERE id = 301;  -- 1
 
 For real checkout, deduct stock, write the order and receipt lines, then clear the cart in one transaction. If the update returns no row, stop and roll back. SQL considers a zero-row update successful, so your code must check the result.
 
+## COMMIT vs ROLLBACK
+
+| Last pizza | `COMMIT` | `ROLLBACK` |
+| --- | --- | --- |
+| Stock before checkout | 1 | 1 |
+| Stock after the deduction and transaction end | 0 | 1 |
+
+**Remember** — Begin the checkout. Commit to keep the deduction or roll back to undo it.
+
 ::: {.callout-tip collapse="true"}
 ## Can ROLLBACK undo an earlier COMMIT?
 

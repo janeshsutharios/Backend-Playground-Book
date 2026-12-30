@@ -39,6 +39,16 @@ class Order(BaseModel):
 
 A restaurant containing a menu follows the same pattern as the order. Declare `menu_items: list[MenuItem]` and Pydantic validates each nested item. Each nested model has its own configuration.
 
+## One field vs the whole order
+
+| Question | Where to check it |
+| --- | --- |
+| Is each quantity between 1 and 10? | `Field(ge=1, le=10)` |
+| Does the city need trimming? | `@field_validator` |
+| Do all portions add up to five for a bulk order? | `@model_validator` |
+
+**Remember** — Check one value on the field. Check how values fit together on the model.
+
 ::: {.callout-tip collapse="true"}
 ## Will a city containing three spaces pass?
 

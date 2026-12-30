@@ -29,6 +29,16 @@ print(item.model_dump())  # {'menu_item_id': 301, 'quantity': 2}
 
 `model_dump()` produces a Python dictionary. Use `model_dump_json()` for a JSON string.
 
+## Input vs validated order
+
+| Client sends | Python receives |
+| --- | --- |
+| `"quantity": "2"` | `2` as an integer |
+| Quantity omitted | `1` from the default |
+| `"quantity": 0` | A validation error |
+
+**Remember** — The type says “integer.” The field says “1 to 10.”
+
 ::: {.callout-tip collapse="true"}
 ## What if the client sends `quanity` by mistake?
 

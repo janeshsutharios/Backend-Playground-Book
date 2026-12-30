@@ -27,6 +27,15 @@ CREATE TEMP TABLE receipt_lines (
 
 Storing a total you could recompute is intentional denormalization. Keep it consistent with the line items, taxes and discounts in the checkout transaction.
 
+## Current values vs checkout snapshots
+
+| Question | Current value | Saved at checkout |
+| --- | --- | --- |
+| What does pizza cost? | `menu_items.price_cents` | `order_items.unit_price_cents` |
+| Where does the customer live? | `addresses` | `orders.address_snapshot` |
+
+**Remember** — The menu can change tomorrow. Yesterday’s receipt keeps yesterday’s price.
+
 ::: {.callout-tip collapse="true"}
 ## Where should the current pizza price live?
 

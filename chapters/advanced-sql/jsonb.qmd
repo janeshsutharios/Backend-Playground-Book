@@ -33,6 +33,15 @@ CREATE INDEX delivery_data ON deliveries USING gin (address_snapshot);
 SELECT * FROM deliveries WHERE address_snapshot @> '{"city":"Ahmedabad"}';
 ```
 
+## B-tree vs GIN for an address
+
+| Query condition | Matching index |
+| --- | --- |
+| `address_snapshot ->> 'city' = 'Ahmedabad'` | B-tree on the extracted city text |
+| `address_snapshot @> '{"city":"Ahmedabad"}'` | GIN on the JSONB column |
+
+**Remember** — Index the city for a text comparison. Index the document for containment.
+
 ::: {.callout-tip collapse="true"}
 ## Which index matches filtering by the extracted city text?
 
