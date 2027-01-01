@@ -52,6 +52,11 @@ book:
         - chapters/sqlalchemy/n-plus-one.qmd
         - chapters/sqlalchemy/transactions.qmd
         - chapters/sqlalchemy/bulk.qmd
+        - chapters/sqlalchemy/sync-async.qmd
+        - chapters/sqlalchemy/alembic.qmd
+        - chapters/sqlalchemy/revisions.qmd
+        - chapters/sqlalchemy/safe-migrations.qmd
+        - chapters/sqlalchemy/index-migrations.qmd
 
 format:
   html:

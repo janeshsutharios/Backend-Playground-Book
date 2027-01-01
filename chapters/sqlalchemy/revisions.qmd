@@ -1,0 +1,67 @@
+# Revisions, upgrades and downgrades
+
+How can you add a rating column, undo it and keep Pizza House? Use the empty practice database from [Alembic setup](alembic.qmd).
+
+## Create the first revision
+
+```bash
+uv run alembic revision --autogenerate -m "create restaurants"
+```
+
+Open the new file in `alembic/versions/`. Check that `upgrade()` creates only `restaurants` and `downgrade()` drops it. Then apply the revision.
+
+```bash
+uv run alembic upgrade head
+uv run alembic current
+```
+
+Save one restaurant before the next change. Run this command from the Docker Compose folder.
+
+```bash
+docker compose exec postgres psql -U jfoodgo -d jfoodgo_migrations -c "INSERT INTO restaurants (name) VALUES ('Pizza House')"
+```
+
+## Add a rating
+
+In the practice folder, add this line inside `Restaurant` in `models.py`.
+
+```python
+    rating: Mapped[float | None]
+```
+
+```bash
+uv run alembic revision --autogenerate -m "add restaurant rating"
+```
+
+Check both directions in the new revision. Expect `op.add_column` with `nullable=True` on upgrade and `op.drop_column` for `rating` on downgrade. Existing restaurants can start without a rating.
+
+```bash
+uv run alembic upgrade head
+uv run alembic history
+uv run alembic current
+```
+
+## Rehearse a rollback
+
+In this lab the rating column is still empty. Dropping it discards any ratings you have entered. Run these commands in sequence to undo just the second revision, inspect the result and restore the column.
+
+```bash
+uv run alembic downgrade -1
+uv run alembic current
+uv run alembic upgrade head
+```
+
+| Command | What changes? |
+|---|---|
+| `revision --autogenerate` | Writes a proposed migration file |
+| `upgrade head` | Applies pending revisions through the latest one |
+| `downgrade -1` | Runs the current revision’s downgrade and steps back once |
+| `current` vs `history` | Shows the database’s position vs the available revisions |
+
+**Remember** — Generate the file, review both directions, apply it, then check `current`.
+
+::: {.callout-tip collapse="true"}
+## Does undoing the rating revision delete Pizza House?
+
+Undoing the rating revision removes just the rating column. Going back one more revision would drop the restaurants table.
+:::

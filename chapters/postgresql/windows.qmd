@@ -30,7 +30,20 @@ ORDER BY stars DESC, id;
 
 **ROW_NUMBER** counts rows. **RANK** leaves gaps after ties. **DENSE_RANK** counts distinct scores. LAG looks back and LEAD looks ahead.
 
-To restart per cuisine, use `RANK() OVER (PARTITION BY cuisine ORDER BY stars DESC)` on data containing both columns.
+## Restart the ranking for each cuisine
+
+```sql
+WITH scores(shop, cuisine, stars) AS (
+    VALUES ('Pizza House', 'Italian', 5), ('Pasta House', 'Italian', 4),
+           ('Dosa House', 'Indian', 4)
+)
+SELECT shop, cuisine, stars,
+       RANK() OVER (PARTITION BY cuisine ORDER BY stars DESC) AS place
+FROM scores
+ORDER BY cuisine, place;
+```
+
+Pasta House and Dosa House both have four stars. Pasta House ranks second in Italian food. Dosa House ranks first in Indian food. `PARTITION BY` gives each cuisine its own leaderboard.
 
 ## Three ways to rank a tie
 

@@ -30,7 +30,19 @@ Try this JSON body in Postman using `POST /orders/validate`.
 }
 ```
 
-Change `quantity` to zero. The default response is 422 and the error location includes `items, 0, quantity`. Index zero means the first item.
+## Seven Postman checks
+
+Use `http://127.0.0.1:8000/orders/validate` for this example. Start each test with the original JSON. For a 422, look at `detail[0].loc` in the response body. In `["body", "items", 0, "quantity"]`, zero means the first item.
+
+| Change to the original order | Status | Why? |
+|---|---:|---|
+| Keep five pizzas | 200 | Meets the bulk minimum |
+| Set quantity to 0 | 422 | Below 1 |
+| Set quantity to 11 | 422 | Above 10 |
+| Set city to three spaces | 422 | Trimming leaves an empty city |
+| Set quantity to 4 | 422 | The item passes, but the bulk order fails |
+| Set pincode to `"38001"` | 422 | Only five digits |
+| Add `"price": 99` inside the first item | 422 | `OrderItem` forbids extra fields |
 
 ## Python vs FastAPI
 

@@ -25,6 +25,8 @@ RETURNING stock, version;
 | Janesh commits | 1 | 1 | 2 |
 | Amit tries | 1 | 1 | 2 |
 
+**Who checks the version?** The application increments the counter in `SET`. PostgreSQL checks the current row against `WHERE`. When Amit sends his saved value of 1, the row now has version 2. The comparison fails, so his update changes zero rows. Even if two pizzas had been available, the version check would still fail and Amit would need a fresh read.
+
 **How does Python remember?** Each call keeps its own local variable. With a Psycopg 3 connection using default tuple rows, this function reserves one portion.
 
 ```python

@@ -14,6 +14,11 @@ The answer depends on what happens between a phone sending an order and PostgreS
 | Why did a restaurant disappear from my results? | [Joins](chapters/postgresql/joins.qmd) |
 | How can two customers compete for one pizza? | [Two-session locking exercise](chapters/advanced-sql/locks.qmd) |
 | Why did my new object get an ID before commit? | [Session lifecycle](chapters/sqlalchemy/sessions.qmd) |
+| Can FastAPI work while PostgreSQL answers? | [Sync vs async SQLAlchemy](chapters/sqlalchemy/sync-async.qmd) |
+| Does changing a restaurant need a migration? | [When to use Alembic](chapters/sqlalchemy/alembic.qmd) |
+| How do I undo a database change? | [Revisions and rollbacks](chapters/sqlalchemy/revisions.qmd) |
+| How do I add a required field to existing rows? | [Safe migrations](chapters/sqlalchemy/safe-migrations.qmd) |
+| How do I add indexes for open restaurants and word search? | [Partial and GIN indexes](chapters/sqlalchemy/index-migrations.qmd) |
 
 ## How to use the book
 

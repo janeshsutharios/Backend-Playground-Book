@@ -1,0 +1,78 @@
+# Safe migrations for existing rows
+
+Pizza House already exists. What happens if we add a required `cuisine` column without giving that row a value? PostgreSQL rejects the change.
+
+Continue from [the rating revision](revisions.qmd) at `head`. Add these fields inside `Restaurant` in `models.py` and import `true` from `sqlalchemy` at the top of the file.
+
+```python
+    cuisine: Mapped[str] = mapped_column(String(50))
+    is_open: Mapped[bool] = mapped_column(server_default=true())
+```
+
+Generate a draft in the practice folder.
+
+```bash
+uv run alembic revision --autogenerate -m "add cuisine and opening status"
+```
+
+## Add, fill, require
+
+Keep the generated imports and revision IDs. Replace the two functions in the new revision with these.
+
+```python
+def upgrade():
+    op.add_column("restaurants", sa.Column("cuisine", sa.String(50), nullable=True))
+    op.execute("UPDATE restaurants SET cuisine = 'Unknown' WHERE cuisine IS NULL")
+    op.alter_column("restaurants", "cuisine", nullable=False)
+    op.add_column(
+        "restaurants",
+        sa.Column("is_open", sa.Boolean(), nullable=False, server_default=sa.true()),
+    )
+
+
+def downgrade():
+    op.drop_column("restaurants", "is_open")
+    op.drop_column("restaurants", "cuisine")
+```
+
+Run `uv run alembic upgrade head` and then `uv run alembic check`. The check should find no pending model changes. From the Docker Compose folder, verify the existing row.
+
+```bash
+docker compose exec postgres psql -U jfoodgo -d jfoodgo_migrations -c "SELECT name, cuisine, is_open FROM restaurants"
+```
+
+| name | cuisine | is_open |
+|---|---|---|
+| Pizza House | Unknown | t |
+
+`Unknown` fills existing rows once. Future inserts must supply a cuisine. The database default `TRUE` also applies to future inserts that omit `is_open`.
+
+## Renaming a column
+
+Suppose the team wants `restaurant_name` instead of `name`. Autogeneration can suggest dropping the old column and adding an empty one. A rename keeps Pizza House intact.
+
+In the practice folder, run `uv run alembic revision -m "rename restaurant name"`. Replace the two functions in the new file.
+
+```python
+def upgrade():
+    op.alter_column("restaurants", "name", new_column_name="restaurant_name")
+
+
+def downgrade():
+    op.alter_column("restaurants", "restaurant_name", new_column_name="name")
+```
+
+Run `uv run alembic upgrade head`. Repeat the verification query with `restaurant_name` in place of `name`. The result still says Pizza House. In `models.py`, rename the Python field from `name` to `restaurant_name` too. Run `uv run alembic check` to confirm the two agree. In a running service, coordinate this change with the code that reads the old name.
+
+| PostgreSQL | Alembic |
+|---|---|
+| `RENAME COLUMN name TO restaurant_name` | `op.alter_column("restaurants", "name", new_column_name="restaurant_name")` |
+| `ALTER COLUMN cuisine SET NOT NULL` | `op.alter_column("restaurants", "cuisine", nullable=False)` |
+
+**Remember** — Add the column, fill the gaps, then require a value.
+
+::: {.callout-tip collapse="true"}
+## What happens if a new restaurant omits both fields?
+
+PostgreSQL supplies the opening status, but the insert fails because cuisine is required and has no default.
+:::

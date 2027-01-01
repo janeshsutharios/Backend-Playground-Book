@@ -1,0 +1,70 @@
+# Partial and GIN indexes in Alembic
+
+JFoodGo has two searches. One finds open restaurants by cuisine. The other finds the word “pizza” anywhere in a restaurant name. Which index helps each search?
+
+Continue from the [column rename](safe-migrations.qmd). In `models.py`, add `from sqlalchemy import Index, text` with the other imports. Add this block **inside** the `Restaurant` class, below the fields.
+
+```python
+    __table_args__ = (
+        Index("open_cuisine", "cuisine", postgresql_where=text("is_open")),
+        Index(
+            "restaurant_words",
+            text("to_tsvector('english', restaurant_name)"),
+            postgresql_using="gin",
+        ),
+    )
+```
+
+`__table_args__` attaches both indexes to the table in the model. The fixed `'english'` tells PostgreSQL which language rules to apply.
+
+## Write the migration
+
+Run `uv run alembic revision -m "index open restaurants and name search"`. This creates a blank revision. Keep its imports and IDs, then replace the two functions.
+
+```python
+def upgrade():
+    op.create_index(
+        "open_cuisine", "restaurants", ["cuisine"],
+        postgresql_where=sa.text("is_open"),
+    )
+    op.create_index(
+        "restaurant_words", "restaurants",
+        [sa.text("to_tsvector('english', restaurant_name)")],
+        postgresql_using="gin",
+    )
+
+
+def downgrade():
+    op.drop_index("restaurant_words", table_name="restaurants")
+    op.drop_index("open_cuisine", table_name="restaurants")
+```
+
+| Search | PostgreSQL | Alembic |
+|---|---|---|
+| Open restaurants by cuisine | `(cuisine) WHERE is_open` | `postgresql_where=sa.text("is_open")` |
+| Words in the name | `USING gin (to_tsvector('english', restaurant_name))` | `postgresql_using="gin"` on the same expression |
+
+## Check both searches
+
+Run `uv run alembic upgrade head` followed by `uv run alembic check`. Expect no new operations. From the Docker Compose folder, open `docker compose exec postgres psql -U jfoodgo -d jfoodgo_migrations`. Enter `\d restaurants` to see both indexes. Then try these queries.
+
+```sql
+SELECT restaurant_name FROM restaurants
+WHERE is_open AND cuisine = 'Unknown';
+
+SELECT restaurant_name FROM restaurants
+WHERE to_tsvector('english', restaurant_name)
+      @@ plainto_tsquery('english', 'pizza');
+```
+
+Both find Pizza House. The second query uses the same expression as the index. With just one row, PostgreSQL may still prefer a [sequential scan](../advanced-sql/plans.qmd).
+
+Exit psql with `\q`. Back in the practice folder, run `uv run alembic downgrade -1` to remove the indexes. Both searches still work. Restore them with `uv run alembic upgrade head`.
+
+**Remember** — Partial chooses which rows enter the index. GIN lets a word point to matching rows.
+
+::: {.callout-tip collapse="true"}
+## If Pizza House closes, can a word search still find it?
+
+Yes. Closing removes it from the partial index. The word index covers all restaurants. Add `AND is_open` to the word search to hide closed restaurants.
+:::

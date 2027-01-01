@@ -4,15 +4,38 @@ aliases: ["/isolation.html"]
 
 # What can another transaction see?
 
-You read 10 pizzas. Another customer buys two and commits. You run the same SELECT again within your transaction.
+You read 10 pizzas. Another customer buys two and commits. You run the same SELECT again within your transaction. Will you still see 10?
+
+Open two psql sessions, A and B, in the same disposable practice database. The earlier lab uses temporary tables that B cannot see. In A, create a shared practice table once.
+
+```sql
+CREATE TABLE isolation_pizzas (id int PRIMARY KEY, stock int NOT NULL);
+INSERT INTO isolation_pizzas VALUES (301, 10);
+```
+
+In A, start the transaction and read the stock. Leave it open.
 
 ```sql
 BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT stock_qty FROM menu_items WHERE id = 301;
--- Another session commits a change to the shared table here.
-SELECT stock_qty FROM menu_items WHERE id = 301;
+SELECT stock FROM isolation_pizzas WHERE id = 301;
+```
+
+In B, sell two pizzas.
+
+```sql
+BEGIN;
+UPDATE isolation_pizzas SET stock = stock - 2 WHERE id = 301;
 COMMIT;
 ```
+
+Back in A, read again before committing.
+
+```sql
+SELECT stock FROM isolation_pizzas WHERE id = 301;
+COMMIT;
+```
+
+To repeat, reset the row with `UPDATE isolation_pizzas SET stock = 10 WHERE id = 301;` after both transactions finish. Change A’s isolation level to `READ COMMITTED` or `SERIALIZABLE` and repeat from A’s first `BEGIN`.
 
 | Isolation | Second read in this example | Useful for |
 |---|---|---|

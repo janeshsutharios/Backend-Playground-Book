@@ -1,0 +1,93 @@
+# Sync vs async SQLAlchemy
+
+Two people open Pizza House at once. While PostgreSQL handles the first query, can FastAPI work on the second request?
+
+Yes, with either approach. A synchronous FastAPI route can use another worker thread. An async route can yield control to the event loop while it waits for the database.
+
+## Run the same query twice
+
+Use the PostgreSQL service from the [Docker lab](../postgresql/docker.qmd). In a new practice folder, install the dependencies for this chapter and the Alembic lessons. Keep `POSTGRES_PASSWORD` set to your local database password.
+
+```bash
+uv init --bare
+uv add "sqlalchemy[asyncio]>=2.0,<2.1" "psycopg[binary]" asyncpg alembic
+```
+
+Save this as `compare.py`. The query returns a restaurant name without requiring a table.
+
+```python
+import asyncio
+import os
+
+from sqlalchemy import URL, create_engine, select, literal
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import Session
+
+url = URL.create(
+    "postgresql+psycopg", username="jfoodgo",
+    password=os.environ["POSTGRES_PASSWORD"],
+    host="127.0.0.1", port=5433, database="jfoodgo",
+)
+stmt = select(literal("Pizza House"))
+sync_engine = create_engine(url)
+async_engine = create_async_engine(url.set(drivername="postgresql+asyncpg"))
+
+
+def read_sync():
+    with Session(sync_engine) as db:
+        return db.scalar(stmt)
+
+
+async def read_async():
+    async with AsyncSession(async_engine) as db:
+        return await db.scalar(stmt)
+
+
+async def main():
+    try:
+        print(await read_async())
+    finally:
+        await async_engine.dispose()
+
+
+if __name__ == "__main__":
+    print(read_sync())
+    sync_engine.dispose()
+    asyncio.run(main())
+```
+
+Run `uv run python compare.py`. Both calls print `Pizza House`. The difference is in `await db.scalar(stmt)`. While the driver waits for a response, the event loop can run another task.
+
+## Sync vs async
+
+| Choice | Sync | Async |
+|---|---|---|
+| FastAPI route | `def` | `async def` |
+| Session | `Session` | `AsyncSession` |
+| Driver in this lab | `psycopg` | `asyncpg` |
+| Read one value | `db.scalar(stmt)` | `await db.scalar(stmt)` |
+
+Keep blocking database calls out of the event loop. Give each concurrent async task its own session.
+
+## Why can reading a menu raise MissingGreenlet?
+
+Accessing `shop.menu_items` can trigger a lazy SQL query. With an async session, that hidden query can raise `MissingGreenlet` because the attribute access has no place to await the database. Fetch the menu inside the awaited query using [selectinload](loading.qmd).
+
+For an app using the [restaurant and menu models](joins.qmd), this helper takes an async session and the mapped restaurant class. The final line reads the menus already in memory.
+
+```python
+from sqlalchemy.orm import selectinload
+
+async def menus(db: AsyncSession, Restaurant):
+    stmt = select(Restaurant).options(selectinload(Restaurant.menu_items))
+    shops = (await db.scalars(stmt)).all()
+    return [(shop.name, [dish.name for dish in shop.menu_items]) for shop in shops]
+```
+
+**Remember** — Sync waits on a thread. Async yields at an `await`.
+
+::: {.callout-tip collapse="true"}
+## Will adding async def make a synchronous database call yield?
+
+No. The driver and session must support async I/O, and the query needs an `await`.
+:::
