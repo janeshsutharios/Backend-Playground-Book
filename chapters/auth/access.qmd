@@ -1,0 +1,105 @@
+# JWT access tokens
+
+Janesh signs in once, then opens his orders three times. What does his phone send each time?
+
+It sends an **access token** in the `Authorization` header. The password stays out of those requests. In this demo, login returns two tokens.
+
+| Token | Sent to | Purpose |
+|---|---|---|
+| A1, a signed JWT | `GET /orders` | Identify the caller |
+| R1, a random string | `POST /auth/refresh` | Get the next pair |
+
+## What does the JWT say?
+
+A signed JWT has a **header**, a **payload** and a **signature**. The header names the algorithm. The payload holds claims. The signature lets the API check who issued the token and whether anyone changed it.
+
+| Claim | Example | Question |
+|---|---|---|
+| `sub` | `"101"` | Which user? |
+| `role` | `"customer"` | Which role did JFoodGo assign? |
+| `exp` | A Unix timestamp in seconds | When does it expire? |
+| `jti` | A unique token ID | Which particular token? |
+
+Anyone holding this JWT can read its payload. Keep passwords and other secrets out of it. The API must still check permissions for each operation.
+
+## From login to the first order request
+
+These excerpts come from the [runnable login and refresh demo](refresh.qmd#run-the-demo). It uses one sample account, user 101. In a real app, load that user’s ID, password hash and role from the database.
+
+<details class="lesson-code">
+<summary>1. Verify the password and start a session</summary>
+
+```python
+@app.post("/auth/login")
+def login(body: Login, response: Response):
+    valid = passwords.verify(body.password, demo_hash)
+    if body.email != "janesh@example.com" or not valid:
+        raise HTTPException(401, "Invalid credentials")
+    response.headers["Cache-Control"] = "no-store"
+    with lock:
+        return issue_pair(Session("101", time.time() + REFRESH_SECONDS))
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>2. Sign the access token inside issue_pair()</summary>
+
+```python
+access = jwt.encode(
+    {"sub": session.user_id, "role": "customer",
+     "exp": int(time.time()) + ACCESS_SECONDS, "jti": secrets.token_hex(16)},
+    key, algorithm="HS256",
+)
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>3. Log in and send the access token from the client</summary>
+
+```python
+login_response = client.post("/auth/login", json={
+    "email": "janesh@example.com", "password": "Pizza@123"
+})
+login_response.raise_for_status()
+tokens = login_response.json()
+response = client.get("/orders", headers={
+    "Authorization": "Bearer " + tokens["access_token"]
+})
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>4. Verify the signature and expiration on GET /orders</summary>
+
+```python
+@app.get("/orders")
+def orders(auth: HTTPAuthorizationCredentials = Depends(bearer)):
+    try:
+        claims = jwt.decode(auth.credentials, key, algorithms=["HS256"],
+                            options={"require": ["exp", "sub", "role"]})
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(401, "access_expired", headers={"WWW-Authenticate": "Bearer"})
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "invalid_access", headers={"WWW-Authenticate": "Bearer"})
+    return {"customer_id": claims["sub"], "orders": ["Pizza"]}
+```
+
+</details>
+
+The [FastAPI example](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/) uses a server-selected list of allowed algorithms. Here `algorithms=["HS256"]` limits verification to HS256. Editing the role breaks the signature. An expired token with a valid signature triggers [the refresh flow](refresh.qmd).
+
+| Algorithm | Signs with | Verifies with |
+|---|---|---|
+| HS256 | Shared secret | Same secret |
+| RS256 | Private key | Public key |
+
+**Remember** — Read the claims after checking the signature and expiry. Then check permission for the action.
+
+::: {.callout-tip collapse="true"}
+## Can a customer become an admin by editing the role in the JWT?
+
+No. The changed payload no longer matches the signature. The API rejects the token.
+:::

@@ -1,0 +1,72 @@
+# Users and addresses
+
+Janesh saves Home and Office in JFoodGo. Does that mean two accounts? He has **one account and two delivery addresses**.
+
+| Address | City | `user_id` |
+|---|---|---:|
+| Home | Ahmedabad | 101 |
+| Office | Gandhinagar | 101 |
+
+Both rows point to the same `users.id`. Changing the office address leaves Janesh’s login alone.
+
+## How does Python connect them?
+
+In the [Alembic practice project](../sqlalchemy/alembic.qmd), append these models to `models.py`. Reuse the existing `Base` so Alembic sees the new tables.
+
+<details class="lesson-code">
+<summary>Show the User and Address models</summary>
+
+```python
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    addresses: Mapped[list["Address"]] = relationship(back_populates="user")
+
+
+class Address(Base):
+    __tablename__ = "addresses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    label: Mapped[str]
+    city: Mapped[str]
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    user: Mapped[User] = relationship(back_populates="addresses")
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Create, review and apply the migration</summary>
+
+```bash
+uv run alembic revision --autogenerate -m "add users and addresses"
+
+# Before continuing, open the new revision. Check that upgrade creates
+# users first, then addresses, and leaves existing tables alone.
+uv run alembic upgrade head
+uv run alembic check
+```
+
+</details>
+
+| PostgreSQL | SQLAlchemy |
+|---|---|
+| Find all addresses with `user_id = 101` | `janesh.addresses` |
+| Find the user referenced by the Office row | `office.user` |
+
+The account stores a `password_hash`. The [next lesson](passwords.qmd) shows how to create it.
+
+**Remember** — One account, many addresses. The foreign key goes on the many side.
+
+::: {.callout-tip collapse="true"}
+## Janesh adds a third address. Which table gets a new row?
+
+Only `addresses`. The new row also points to user 101.
+:::

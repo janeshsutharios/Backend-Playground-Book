@@ -19,6 +19,10 @@ The answer depends on what happens between a phone sending an order and PostgreS
 | How do I undo a database change? | [Revisions and rollbacks](chapters/sqlalchemy/revisions.qmd) |
 | How do I add a required field to existing rows? | [Safe migrations](chapters/sqlalchemy/safe-migrations.qmd) |
 | How do I add indexes for open restaurants and word search? | [Partial and GIN indexes](chapters/sqlalchemy/index-migrations.qmd) |
+| How does one customer save two addresses? | [Users and addresses](chapters/auth/users.qmd) |
+| Why can two different hashes verify the same password? | [Argon2 and salts](chapters/auth/passwords.qmd) |
+| How does the API know who placed the order? | [JWT access tokens](chapters/auth/access.qmd) |
+| What makes the old refresh token stop working? | [Refresh token rotation](chapters/auth/refresh.qmd) |
 
 ## How to use the book
 

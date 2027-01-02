@@ -1,0 +1,155 @@
+# Refresh token rotation
+
+Janesh opens his orders. His access token **A1** has expired. How does JFoodGo show the orders without asking for his password again?
+
+| Step | Phone sends | FastAPI returns |
+|---|---|---|
+| 1. Open orders | A1 to `/orders` | 401, `access_expired` |
+| 2. Refresh | R1 to `/auth/refresh` | New pair A2 and R2 |
+| 3. Retry once | A2 to `/orders` | 200, Janesh’s pizza order |
+
+## Which line invalidates R1?
+
+**`session.current = digest`** replaces the saved hash of R1 with the hash of R2. That assignment happens inside `issue_pair()`.
+
+Both hashes still point to the **same session object**. The old hash lets the server recognize reuse. Only the current hash can renew the session.
+
+| Event | Current token | What happens next? |
+|---|---|---|
+| Login | R1 | R1 can refresh once |
+| R1 exchanged for R2 | R2 | R1 is now old |
+| Someone tries R1 again | None | R2 loses refresh access too |
+
+<details class="lesson-code">
+<summary>Show how one session remembers both tokens</summary>
+
+```python
+class Refresh(BaseModel):
+    refresh_token: str
+
+
+@dataclass
+class Session:
+    user_id: str
+    expires: float
+    current: bytes | None = None
+
+
+# Every refresh token in one login points to the same session, including used ones.
+sessions: dict[bytes, Session] = {}
+lock = Lock()
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Show POST /auth/refresh and its three checks</summary>
+
+```python
+@app.post("/auth/refresh")
+def refresh(body: Refresh, response: Response):
+    digest = sha256(body.refresh_token.encode()).digest()
+    response.headers["Cache-Control"] = "no-store"
+    with lock:  # Check and replace together so only one request can use R1.
+        session = sessions.get(digest)
+        if (session is None or time.time() >= session.expires
+                or session.current is None):
+            raise HTTPException(401, "login_required")
+        if digest != session.current:
+            session.current = None  # Reuse of R1 invalidates R2 for this login.
+            raise HTTPException(401, "refresh_reused")
+        return issue_pair(session)  # A2 + R2. Original session expiry stays fixed.
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Show issue_pair() replacing R1 with R2</summary>
+
+```python
+def issue_pair(session: Session):
+    access = jwt.encode(
+        {"sub": session.user_id, "role": "customer",
+         "exp": int(time.time()) + ACCESS_SECONDS, "jti": secrets.token_hex(16)},
+        key, algorithm="HS256",
+    )
+    refresh_token = secrets.token_urlsafe(32)
+    # Store a digest of this random token. Passwords use Argon2 above.
+    digest = sha256(refresh_token.encode()).digest()
+    session.current = digest
+    sessions[digest] = session  # Used tokens still point to this same object.
+    return {"access_token": access, "refresh_token": refresh_token,
+            "token_type": "bearer"}
+```
+
+</details>
+
+The server checks **known, unexpired and current**. An unknown token has no matching session. A known old token points to a session, so the server can revoke its current refresh token. This is [refresh token reuse detection](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
+
+## What does the phone do?
+
+Only refresh on `access_expired`. Save **both** replacement tokens before retrying. If refresh fails with 401, ask the user to log in again. When several requests expire together, have them share one refresh so they don’t accidentally reuse R1.
+
+<details class="lesson-code">
+<summary>Show the client saving A2 and R2 and retrying once</summary>
+
+```python
+def fetch_orders():
+    return client.get("/orders", headers={
+        "Authorization": "Bearer " + tokens["access_token"]
+    })
+
+def get_orders():
+    result = fetch_orders()
+    if result.status_code == 401 and result.json()["detail"] == "access_expired":
+        print("A1 expired -> 401. Sending R1 to /auth/refresh")
+        renewed = client.post("/auth/refresh", json={
+            "refresh_token": tokens["refresh_token"]
+        })
+        if renewed.status_code == 401:
+            tokens.clear()
+            raise RuntimeError("Please log in again")
+        renewed.raise_for_status()
+        tokens.update(renewed.json())  # Save BOTH replacement tokens.
+        print("Saved A2 + R2. Retrying /orders once with A2")
+        result = fetch_orders()
+    result.raise_for_status()
+    return result.json()
+```
+
+</details>
+
+## Run the demo {#run-the-demo}
+
+[Download tokens.py](../../examples/tokens.py){download="tokens.py"} and run `uv run tokens.py` from the download folder. The file includes the backend and a Python client. It uses FastAPI’s test client, so you don’t need to start a server.
+
+The demo sets A1 to expire after **four seconds**. Watch the retry succeed, then watch the demo deliberately reuse R1. R2 fails after that. **A2 still works until it expires** because this API checks its signature and expiry independently.
+
+<details class="lesson-code">
+<summary>Show the test that tries R1 and then R2</summary>
+
+```python
+# Deliberately reuse R1 to demonstrate revocation. Don't do this in a real client.
+for label, value, expected in [
+    ("Reuse R1", old_refresh, "refresh_reused"),
+    ("Try R2 after reuse", tokens["refresh_token"], "login_required"),
+]:
+    r = client.post("/auth/refresh", json={"refresh_token": value})
+    assert r.status_code == 401 and r.json()["detail"] == expected
+    print(label, "->", r.status_code, expected)
+status = fetch_orders().status_code
+print("Already-issued A2 still works until expiration:", status)
+assert status == 200
+```
+
+</details>
+
+This local demo uses a dictionary and a lock in one process. Restarting it clears all sessions. For multiple workers, use shared storage such as PostgreSQL or Redis and check and replace the token in one atomic operation.
+
+**Remember** — Use A1 for orders. Exchange R1 once. Save A2 and R2 together.
+
+::: {.callout-tip collapse="true"}
+## Why keep a record of R1 after replacing it?
+
+Deleting it immediately would make a replay look like a random unknown token. Keeping the link tells the server which login to revoke.
+:::

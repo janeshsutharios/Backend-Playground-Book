@@ -28,6 +28,23 @@ div.sourceCode { border-radius: .5rem; border-left: 3px solid #208779; }
 #quarto-sidebar { background-color: var(--book-sidebar); }
 .sidebar-item-section { margin-top: .75rem; }
 .sidebar-title { line-height: 1.2; }
+main details.lesson-code {
+  margin: .65rem 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .55rem;
+}
+main details.lesson-code > summary {
+  padding: .55rem .85rem;
+  color: var(--book-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+main details.lesson-code > summary:is(:hover, :focus-visible) {
+  background: var(--book-heading-bg);
+  border-radius: .5rem;
+}
+main details.lesson-code[open] > summary { border-bottom: 1px solid var(--bs-border-color); }
+main details.lesson-code > div.sourceCode { margin: .6rem; }
 @media (max-width: 700px) {
   main table { display: block; overflow-x: auto; font-size: .91rem; }
 }
