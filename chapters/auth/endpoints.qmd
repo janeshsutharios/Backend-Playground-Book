@@ -1,0 +1,96 @@
+# Register, log in and refresh
+
+A customer already signed up for JFoodGo. When their access token expires, which request should the phone send?
+
+Send the current refresh token to **`POST /auth/refresh`**. If the session is still active, save **both** replacement tokens and retry the original request once.
+
+| POST endpoint | Client sends | Server returns |
+|---|---|---|
+| `/auth/register` | Email and password | 201 with user ID and role |
+| `/auth/login` | Email and password | 200 with A1 and R1 |
+| `/auth/refresh` | R1 | 200 with A2 and R2 |
+| `/auth/logout` | R2 | 204 with no body |
+
+## What does each endpoint check?
+
+Registration assigns the customer role on the server. Login uses [Argon2](passwords.qmd) to verify the password. Refresh checks the stored session and calls `issue_pair(session)` while holding the same lock. That prevents two requests from exchanging R1 successfully.
+
+<details class="lesson-code">
+<summary>Register a customer and keep the password hash private</summary>
+
+```python
+@app.post("/auth/register", status_code=201)
+def register(body: Credentials):
+    hashed = passwords.hash(body.password)
+    with guard:
+        if body.email in accounts:
+            raise HTTPException(409, "Account already exists")
+        user = User(len(accounts) + 101, "customer", hashed)
+        accounts[body.email] = user
+    return {"id": user.id, "role": user.role}
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Verify the password and start a seven-day login</summary>
+
+```python
+@app.post("/auth/login")
+def login(body: Credentials, response: Response):
+    user = accounts.get(body.email)
+    valid = passwords.verify(body.password, user.password_hash if user else demo_hash)
+    if not user or not valid:
+        raise HTTPException(401, "Invalid credentials")
+    response.headers["Cache-Control"] = "no-store"
+    with guard:
+        return issue_pair(LoginSession(user, time.time() + 7 * 86400))
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Check R1 and issue a new pair</summary>
+
+```python
+def issue_pair(session: LoginSession):
+    access = jwt.encode(
+        {"sub": str(session.user.id), "role": session.user.role,
+         "exp": int(time.time()) + 900, "jti": secrets.token_hex(16)},
+        key, algorithm="HS256",
+    )
+    token = secrets.token_urlsafe(32)
+    session.current = sha256(token.encode()).digest()
+    sessions[session.current] = session
+    return {"access_token": access, "refresh_token": token}
+
+
+@app.post("/auth/refresh")
+def refresh(body: Refresh, response: Response):
+    digest = sha256(body.refresh_token.encode()).digest()
+    response.headers["Cache-Control"] = "no-store"
+    with guard:
+        session = sessions.get(digest)
+        if not session or not session.current or time.time() >= session.expires:
+            raise HTTPException(401, "Login required")
+        if session.current != digest:
+            session.current = None
+            raise HTTPException(401, "Refresh token reused")
+        return issue_pair(session)
+```
+
+</details>
+
+## Run the lab {#run-the-lab}
+
+[Download permissions.py](../../examples/permissions.py){download="permissions.py"} and run `uv run permissions.py` in the download folder. The file includes the FastAPI app and test client. It also runs the [role](roles.qmd) and [ownership](ownership.qmd) checks from the next two lessons.
+
+The demo refreshes immediately so you can see the exchange without waiting 15 minutes. It stores logins in memory and uses temporary SQLite tables for menus. All data disappears on exit. The lock protects one process only.
+
+**Remember** — Register once. Log in to start a session. Refresh to continue it. Log out to end it.
+
+::: {.callout-tip collapse="true"}
+## What if the phone sends R2 after logging out?
+
+Refresh returns 401. Clear the saved pair and prompt for login. The existing account still works.
+:::

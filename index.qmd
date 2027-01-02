@@ -23,6 +23,10 @@ The answer depends on what happens between a phone sending an order and PostgreS
 | Why can two different hashes verify the same password? | [Argon2 and salts](chapters/auth/passwords.qmd) |
 | How does the API know who placed the order? | [JWT access tokens](chapters/auth/access.qmd) |
 | What makes the old refresh token stop working? | [Refresh token rotation](chapters/auth/refresh.qmd) |
+| What happens when I log out on one device? | [Revocation in PostgreSQL and Redis](chapters/auth/revocation.qmd) |
+| When should the phone send a password or a refresh token? | [Register, log in and refresh](chapters/auth/endpoints.qmd) |
+| Can a customer add a menu item? | [Role checks with require_role](chapters/auth/roles.qmd) |
+| Can Pizza Hut’s owner edit Domino’s menu? | [Ownership checks and IDOR](chapters/auth/ownership.qmd) |
 
 ## How to use the book
 

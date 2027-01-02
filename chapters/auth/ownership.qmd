@@ -1,0 +1,79 @@
+# Whose restaurant is it?
+
+Can the owner of Pizza Hut add a dish to Domino’s just by changing restaurant 1 to restaurant 2 in the URL?
+
+**No.** Both users have the `owner` role. JFoodGo must also check who owns the restaurant named in the request. Skipping that check can cause an **insecure direct object reference (IDOR)**.
+
+| Restaurant in the demo | Restaurant ID | Owner ID | Result for owner 101 |
+|---|---:|---:|---|
+| Pizza Hut | 1 | 101 | 201, dish added |
+| Domino’s | 2 | 102 | 404, no change |
+
+## Where does the owner ID come from?
+
+The URL supplies the **restaurant ID**. The verified JWT supplies the **user ID** in `sub`. The database must match both values in the same row.
+
+<details class="lesson-code">
+<summary>Show the owner-only FastAPI endpoint</summary>
+
+```python
+@app.post("/restaurants/{restaurant_id}/menu", status_code=201)
+def add_dish(restaurant_id: int, dish: Dish,
+             user=Depends(require_role("owner")), db: Session = Depends(get_db)):
+    shop = db.scalar(select(Restaurant).where(
+        Restaurant.id == restaurant_id,
+        Restaurant.owner_id == int(user["sub"]),
+    ))
+    if shop is None:
+        raise HTTPException(404, "Restaurant not found")
+    db.add(MenuItem(restaurant_id=shop.id, name=dish.name))
+    db.commit()
+    return {"restaurant": shop.name, "added": dish.name}
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Compare the SQL lookup for the two restaurants</summary>
+
+```sql
+-- Two choices of restaurant, same signed-in user.
+SELECT id FROM restaurants WHERE id = 1 AND owner_id = 101;
+-- One match, Pizza Hut.
+
+SELECT id FROM restaurants WHERE id = 2 AND owner_id = 101;
+-- No match.
+```
+
+</details>
+
+The key line is `Restaurant.owner_id == int(user["sub"])`. It limits the lookup to the caller’s restaurants. When there’s no match, the endpoint returns 404 before adding a dish. This example uses the same response for a missing restaurant and one owned by someone else.
+
+## Prove only one menu changed
+
+Run the [permissions demo](endpoints.qmd#run-the-lab). It tries the same dish with no token, a customer token and an owner token. Then it keeps the owner token and changes only the restaurant ID.
+
+<details class="lesson-code">
+<summary>Show the four requests and the final database check</summary>
+
+```python
+dish = {"name": "Margherita"}
+check(client.post("/restaurants/1/menu", json=dish), 401)
+check(client.post("/restaurants/1/menu", headers=header(second), json=dish), 403)
+check(client.post("/restaurants/1/menu", headers=header(owner), json=dish), 201)
+check(client.post("/restaurants/2/menu", headers=header(owner), json=dish), 404)
+with Session(engine) as db:
+    assert db.scalars(select(MenuItem.restaurant_id)).all() == [1]
+```
+
+</details>
+
+Expect **401, 403, 201, 404**. The last assertion checks the actual saved menu rows. Only restaurant 1 received the dish.
+
+**Remember** — A role lets you try an action. Ownership decides which records you can change.
+
+::: {.callout-tip collapse="true"}
+## Two drivers have the same role. Who can mark order 501 delivered?
+
+Check the driver assigned to order 501 against the signed-in user’s ID. Apply the same rule to a customer viewing their own orders.
+:::

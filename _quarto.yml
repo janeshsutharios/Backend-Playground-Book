@@ -3,6 +3,7 @@ project:
   output-dir: _book
   resources:
     - examples/tokens.py
+    - examples/permissions.py
 
 book:
   title: "Backend Engineering Made Simple"
@@ -59,12 +60,16 @@ book:
         - chapters/sqlalchemy/revisions.qmd
         - chapters/sqlalchemy/safe-migrations.qmd
         - chapters/sqlalchemy/index-migrations.qmd
-    - part: "Authentication · From login to renewal"
+    - part: "Authentication and authorization"
       chapters:
         - chapters/auth/users.qmd
         - chapters/auth/passwords.qmd
         - chapters/auth/access.qmd
         - chapters/auth/refresh.qmd
+        - chapters/auth/revocation.qmd
+        - chapters/auth/endpoints.qmd
+        - chapters/auth/roles.qmd
+        - chapters/auth/ownership.qmd
 
 format:
   html:

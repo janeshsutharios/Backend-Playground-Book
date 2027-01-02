@@ -1,0 +1,89 @@
+# Revoking a refresh token
+
+A customer logs out of JFoodGo on their phone. Their refresh token R2 has six days left. Can it still get a new access token?
+
+**No.** Logout cancels that login on the server. Deleting the phone’s copy alone would leave another copy usable.
+
+| Event | What can refresh this login? |
+|---|---|
+| [Rotation](refresh.qmd) replaces R1 | R2 |
+| Logout revokes the session | Neither R1 nor R2 |
+| The session expires | Neither R1 nor R2 |
+
+## What changes on the server?
+
+In the [runnable example](endpoints.qmd#run-the-lab), R1 and R2 both point to one login. Setting `session.current = None` closes that login. The next refresh returns 401. A separate tablet login has its own session.
+
+<details class="lesson-code">
+<summary>Show the logout endpoint</summary>
+
+```python
+@app.post("/auth/logout", status_code=204)
+def logout(body: Refresh):
+    digest = sha256(body.refresh_token.encode()).digest()
+    with guard:
+        session = sessions.get(digest)
+        if session:
+            session.current = None
+    return Response(status_code=204)
+```
+
+</details>
+
+## PostgreSQL or Redis?
+
+Here are two ways to check whether a session is still active. The examples use `phone` and `tablet` as labels for session IDs the server has already looked up from the token hash.
+
+| Store | Logout action | Next refresh |
+|---|---|---|
+| PostgreSQL | Set `revoked_at` | Skip revoked rows |
+| Redis | Delete the active session key | Reject a missing key |
+
+<details class="lesson-code">
+<summary>Try logout with two temporary PostgreSQL rows</summary>
+
+```sql
+CREATE TEMP TABLE refresh_sessions (
+    id text PRIMARY KEY,
+    user_id integer NOT NULL,
+    expires_at timestamptz NOT NULL,
+    revoked_at timestamptz
+);
+
+INSERT INTO refresh_sessions (id, user_id, expires_at) VALUES
+    ('phone', 101, now() + interval '6 days'),
+    ('tablet', 101, now() + interval '4 days');
+
+UPDATE refresh_sessions SET revoked_at = now()
+WHERE id = 'phone' AND user_id = 101;
+
+SELECT id FROM refresh_sessions
+WHERE user_id = 101 AND revoked_at IS NULL AND expires_at > now();
+-- Only tablet remains active.
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Try the same logout in a disposable Redis database</summary>
+
+```text
+SET lab:active:phone 101 EX 518400
+SET lab:active:tablet 101 EX 345600
+DEL lab:active:phone
+GET lab:active:phone
+GET lab:active:tablet
+DEL lab:active:tablet
+```
+
+</details>
+
+In Redis, `EX` sets the lifetime in seconds. The first read returns no value and the second returns 101. For a real refresh, check the active session and rotate the current token together in one atomic operation. Keep the used-token history for [reuse detection](refresh.qmd).
+
+**Remember** — Logout stops the next refresh. An existing access token can still work until it expires.
+
+::: {.callout-tip collapse="true"}
+## Why does the demo still return 200 for the cart right after logout?
+
+The cart checks A2’s signature and expiry independently. Immediate access revocation would also require checking session state on protected requests.
+:::

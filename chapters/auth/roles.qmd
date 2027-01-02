@@ -1,0 +1,71 @@
+# Who can call this route?
+
+A signed-in customer tries to add a dish to Pizza Hut. Their access token is valid. Should JFoodGo accept the request?
+
+**No.** Authentication identifies the customer. Role-based authorization checks whether that role may perform the action.
+
+| Route in the [demo](endpoints.qmd#run-the-lab) | Required role | Customer gets |
+|---|---|---|
+| `GET /cart` | `customer` | 200 |
+| `GET /deliveries` | `driver` | 403 |
+| `POST /restaurants/1/menu` | `owner` | 403 |
+
+## When does FastAPI run the check?
+
+When the app starts, `require_role("owner")` returns a function that remembers the allowed role. On each request, FastAPI calls `get_current_user` first and passes the verified claims to that function.
+
+<details class="lesson-code">
+<summary>Verify the JWT and build the role check</summary>
+
+```python
+def get_current_user(auth: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    if auth:
+        try:
+            return jwt.decode(auth.credentials, key, algorithms=["HS256"],
+                              options={"require": ["sub", "role", "exp"]})
+        except jwt.InvalidTokenError:
+            pass
+    raise HTTPException(401, "Sign in", headers={"WWW-Authenticate": "Bearer"})
+
+
+def require_role(*allowed_roles):
+    def check_role(user=Depends(get_current_user)):
+        if user["role"] not in allowed_roles:
+            raise HTTPException(403, "Access denied")
+        return user
+
+    return check_role
+```
+
+</details>
+
+<details class="lesson-code">
+<summary>Apply the same check to customers and drivers</summary>
+
+```python
+@app.get("/cart")
+def cart(user=Depends(require_role("customer"))):
+    return {"customer_id": user["sub"], "items": []}
+
+
+@app.get("/deliveries")
+def deliveries(user=Depends(require_role("driver"))):
+    return {"driver_id": user["sub"], "deliveries": []}
+```
+
+</details>
+
+The line `if user["role"] not in allowed_roles` stops a disallowed caller **before the endpoint runs**. The star in `*allowed_roles` also lets you pass several roles, as in `require_role("owner", "driver")`.
+
+| What failed? | Status |
+|---|---|
+| Missing, expired or invalid access token | 401 |
+| Valid token, wrong role | 403 |
+
+**Remember** — Authentication asks who you are. A role check asks what you may do.
+
+::: {.callout-tip collapse="true"}
+## An owner passes the role check. Can they change every restaurant’s menu?
+
+No. The endpoint still needs to [check the specific restaurant](ownership.qmd).
+:::
